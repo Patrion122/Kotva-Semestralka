@@ -8,6 +8,8 @@ public class Hra {
     public Hra() {
         aktualni = zalozMapu();
         prikazy.vlozPrikaz(new PrikazJdi(this));
+        prikazy.vlozPrikaz(new PrikazProzkoumej(this));
+        prikazy.vlozPrikaz(new PrikazNapoveda(prikazy));
         prikazy.vlozPrikaz(new PrikazKonec(this));
     }
 
@@ -49,7 +51,7 @@ public class Hra {
         }
         IPrikaz prikaz = prikazy.vratPrikaz(slova[0]);
         if (prikaz == null) {
-            return "Tomu nerozumím.";
+            return "Tomu nerozumím. Napiš napoveda.";
         }
         String[] parametry = new String[slova.length - 1];
         for (int i = 1; i < slova.length; i++) {
