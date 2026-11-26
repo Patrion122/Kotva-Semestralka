@@ -2,9 +2,13 @@ package logika;
 
 public class Hra {
     private Prostor aktualni;
+    private final SeznamPrikazu prikazy = new SeznamPrikazu();
+    private boolean konec;
 
     public Hra() {
         aktualni = zalozMapu();
+        prikazy.vlozPrikaz(new PrikazJdi(this));
+        prikazy.vlozPrikaz(new PrikazKonec(this));
     }
 
     private Prostor zalozMapu() {
@@ -36,5 +40,37 @@ public class Hra {
 
     public String vratUvitani() {
         return aktualni.vypis();
+    }
+
+    public String zpracujPrikaz(String radek) {
+        String[] slova = radek.trim().toLowerCase().split("\\s+");
+        if (slova.length == 0 || slova[0].isEmpty()) {
+            return "Napiš nějaký příkaz.";
+        }
+        IPrikaz prikaz = prikazy.vratPrikaz(slova[0]);
+        if (prikaz == null) {
+            return "Tomu nerozumím.";
+        }
+        String[] parametry = new String[slova.length - 1];
+        for (int i = 1; i < slova.length; i++) {
+            parametry[i - 1] = slova[i];
+        }
+        return prikaz.provedPrikaz(parametry);
+    }
+
+    public Prostor getAktualni() {
+        return aktualni;
+    }
+
+    public void setAktualni(Prostor prostor) {
+        aktualni = prostor;
+    }
+
+    public boolean jeKonec() {
+        return konec;
+    }
+
+    public void setKonec(boolean konec) {
+        this.konec = konec;
     }
 }
