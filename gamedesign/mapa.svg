@@ -1,63 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760">
-  <rect width="1180" height="760" fill="#f4f1ea"/>
-  <text x="36" y="42" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" fill="#000000">Kotva — mapa</text>
-  <text x="36" y="70" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000000">Start je člun. Čárkovaně je laboratoř, na začátku zavřená. Marek je v dílně za dveřmi, kterými se neprochází.</text>
-
-  <rect x="36" y="280" width="210" height="140" rx="10" fill="#e7f0e4" stroke="#000000" stroke-width="2"/>
-  <text x="141" y="318" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#000000">Člun</text>
-  <text x="141" y="344" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">START</text>
-  <text x="141" y="366" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">SOS na panelu</text>
-  <text x="141" y="388" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">tady se zadává odlet</text>
-
-  <rect x="300" y="280" width="220" height="140" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-  <text x="410" y="318" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#000000">Dok 2</text>
-  <text x="410" y="346" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">věc: karta</text>
-  <text x="410" y="368" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">roztržený štítek</text>
-  <text x="410" y="390" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">člun posádky chybí</text>
-
-  <rect x="574" y="280" width="230" height="140" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-  <text x="689" y="318" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#000000">Prstenec</text>
-  <text x="689" y="346" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">nouzové schéma</text>
-  <text x="689" y="368" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">dveře laboratoře</text>
-  <text x="689" y="390" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">otevírá je karta</text>
-
-  <rect x="858" y="280" width="286" height="150" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-  <text x="1001" y="318" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#000000">Dílna</text>
-  <text x="1001" y="346" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">věc: nářadí</text>
-  <text x="1001" y="368" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">Marek za vnitřními dveřmi</text>
-  <text x="1001" y="390" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">dveře se neprocházejí</text>
-  <text x="1001" y="412" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">záznam se dává sem</text>
-
-  <rect x="574" y="96" width="230" height="140" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-  <text x="689" y="132" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#000000">Kajuty</text>
-  <text x="689" y="158" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">deník, jen ke čtení</text>
-  <text x="689" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">poplach hlásilo jedno čidlo</text>
-  <text x="689" y="202" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">nic se neodnáší</text>
-
-  <rect x="574" y="520" width="230" height="160" rx="10" fill="#ffffff" stroke="#9a3412" stroke-width="3" stroke-dasharray="8 5"/>
-  <text x="689" y="558" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#000000">Laboratoř</text>
-  <text x="689" y="586" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">zavřená, chce kartu</text>
-  <text x="689" y="608" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">čidlo, vznikne záznam</text>
-  <text x="689" y="630" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">schránka: otevření = prohra</text>
-  <text x="689" y="652" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">vejít dovnitř je bezpečné</text>
-
-  <line x1="246" y1="350" x2="300" y2="350" stroke="#000000" stroke-width="2"/>
-  <line x1="520" y1="350" x2="574" y2="350" stroke="#000000" stroke-width="2"/>
-  <line x1="804" y1="350" x2="858" y2="350" stroke="#000000" stroke-width="2"/>
-  <line x1="689" y1="280" x2="689" y2="236" stroke="#000000" stroke-width="2"/>
-  <line x1="689" y1="420" x2="689" y2="520" stroke="#9a3412" stroke-width="2" stroke-dasharray="8 5"/>
-
-  <text x="258" y="340" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000000">volně</text>
-  <text x="532" y="340" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000000">volně</text>
-  <text x="812" y="340" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000000">volně</text>
-  <text x="700" y="262" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000000">volně</text>
-  <text x="700" y="480" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#9a3412">karta, pak zůstane otevřeno</text>
-
-  <rect x="36" y="710" width="18" height="12" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-  <text x="62" y="721" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">otevřený přechod</text>
-  <rect x="250" y="710" width="18" height="12" fill="#ffffff" stroke="#9a3412" stroke-width="2" stroke-dasharray="4 3"/>
-  <text x="276" y="721" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">na začátku zavřený přechod</text>
-  <rect x="560" y="710" width="18" height="12" fill="#e7f0e4" stroke="#000000" stroke-width="2"/>
-  <text x="586" y="721" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">start a odlet</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="980" viewBox="0 0 1680 980">
+<rect width="1680" height="980" fill="#f4f1ea"/>
+<text x="40" y="36" font-family="Arial" font-size="28" font-weight="700" fill="#000000">Kotva — mapa</text>
+<text x="40" y="74" font-family="Arial" font-size="16" fill="#000000">Zeleně je start a výhra. Čárkovaně je přechod na začátku zavřený. Šachta na mapě není.</text>
+<rect x="36" y="480" width="210" height="132" rx="10" fill="#c4deb8" stroke="#000000" stroke-width="2"/>
+<text x="141.0" y="508" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Člun</text>
+<text x="141.0" y="538" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">START a VÝHRA</text>
+<text x="141.0" y="560" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">tady se zadává odlet</text>
+<text x="141.0" y="582" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">SOS na panelu</text>
+<rect x="310" y="480" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="415.0" y="508" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Dok 2</text>
+<text x="415.0" y="538" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">věc: karta</text>
+<text x="415.0" y="560" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">štítek ke čtení</text>
+<rect x="584" y="480" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="689.0" y="508" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Prstenec</text>
+<text x="689.0" y="538" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">nouzové schéma</text>
+<text x="689.0" y="560" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">dveře do laboratoře</text>
+<rect x="858" y="480" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="963.0" y="508" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Dílna</text>
+<text x="963.0" y="538" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">Marek za dveřmi</text>
+<text x="963.0" y="560" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">dveře se neprocházejí</text>
+<rect x="1132" y="480" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="1237.0" y="508" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Sklad</text>
+<text x="1237.0" y="538" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">truhla</text>
+<text x="1237.0" y="560" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">otevře se po deníku</text>
+<text x="1237.0" y="582" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">pak z ní vypadne nářadí</text>
+<rect x="1406" y="480" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="1511.0" y="508" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Skleník</text>
+<text x="1511.0" y="538" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">věci: rukavice, hadr</text>
+<rect x="584" y="100" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="689.0" y="128" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Ošetřovna</text>
+<text x="689.0" y="158" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">Eva</text>
+<text x="689.0" y="180" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">po rozhovoru: klíč</text>
+<rect x="584" y="268" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="689.0" y="296" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Kajuty</text>
+<text x="689.0" y="326" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">deník v zásuvce</text>
+<text x="689.0" y="348" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">klíč z ošetřovny</text>
+<rect x="858" y="268" width="210" height="132" rx="10" fill="#ffffff" stroke="#9a3412" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="963.0" y="296" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Laboratoř</text>
+<text x="963.0" y="326" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">čidlo, vznikne záznam</text>
+<text x="963.0" y="348" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">schránka: otevření = prohra</text>
+<rect x="310" y="700" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="415.0" y="728" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Strojovna</text>
+<text x="415.0" y="758" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">rozvaděč</text>
+<text x="415.0" y="780" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">pojistka až po prozkoumání</text>
+<rect x="584" y="700" width="210" height="132" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="689.0" y="728" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Velín</text>
+<text x="689.0" y="758" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">panel</text>
+<text x="689.0" y="780" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">sem patří pojistka</text>
+<rect x="858" y="700" width="210" height="132" rx="10" fill="#ffffff" stroke="#9a3412" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="963.0" y="728" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#000000">Komora</text>
+<text x="963.0" y="758" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">konzole svorky</text>
+<text x="963.0" y="780" text-anchor="middle" font-family="Arial" font-size="14" fill="#000000">kód až po Markovi</text>
+<line x1="246" y1="546.0" x2="310" y2="546.0" stroke="#000000" stroke-width="2"/>
+<line x1="520" y1="546.0" x2="584" y2="546.0" stroke="#000000" stroke-width="2"/>
+<line x1="794" y1="546.0" x2="858" y2="546.0" stroke="#000000" stroke-width="2"/>
+<line x1="1068" y1="546.0" x2="1132" y2="546.0" stroke="#000000" stroke-width="2"/>
+<line x1="1342" y1="546.0" x2="1406" y2="546.0" stroke="#000000" stroke-width="2"/>
+<line x1="689.0" y1="232" x2="689.0" y2="268" stroke="#000000" stroke-width="2"/>
+<line x1="689.0" y1="400" x2="689.0" y2="480" stroke="#000000" stroke-width="2"/>
+<line x1="689.0" y1="612" x2="689.0" y2="700" stroke="#000000" stroke-width="2"/>
+<line x1="520" y1="766.0" x2="584" y2="766.0" stroke="#000000" stroke-width="2"/>
+<line x1="794" y1="766.0" x2="858" y2="766.0" stroke="#9a3412" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="826.0" y="756.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#9a3412">proud</text>
+<line x1="740" y1="480" x2="740" y2="440" stroke="#9a3412" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="740" y1="440" x2="963.0" y2="440" stroke="#9a3412" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="963.0" y1="440" x2="963.0" y2="400" stroke="#9a3412" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="851.5" y="432" text-anchor="middle" font-family="Arial" font-size="14" fill="#9a3412">proud, pak karta</text>
+<rect x="40" y="854" width="28" height="22" rx="3" fill="#c4deb8" stroke="#000000" stroke-width="2"/>
+<text x="80" y="870" font-family="Arial" font-size="15" fill="#000000">start a výhra</text>
+<line x1="250" y1="868" x2="300" y2="868" stroke="#000000" stroke-width="2"/>
+<text x="310" y="873" font-family="Arial" font-size="15" fill="#000000">otevřený přechod</text>
+<line x1="560" y1="868" x2="620" y2="868" stroke="#9a3412" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="630" y="873" font-family="Arial" font-size="15" fill="#000000">na začátku zavřený přechod</text>
 </svg>

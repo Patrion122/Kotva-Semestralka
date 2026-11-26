@@ -1,433 +1,905 @@
 # Kotva
 
-Game Design Document pro semestrální textovou adventuru, 4IT107.
+Zadání semestrální textové adventury, 4IT107. Podle tohoto dokumentu má jít hru naprogramovat bez domýšlení.
 
-Příkazy a názvy míst, věcí a postav se píší **bez diakritiky**. Texty, které hra vypisuje, diakritiku mají. Výjimka: v řádcích `Na zemi leží:`, `Neseš:` a `Východy:` hra píše názvy věcí a míst přesně tak, jak se zadávají v příkazech, tedy bez diakritiky, aby hráč viděl, co má napsat. Na velikosti písmen nezáleží.
+Příkazy a názvy míst, věcí a postav se píší **bez diakritiky**. Texty, které hra vypisuje, diakritiku mají. V řádcích `Na zemi leží:` a `Neseš:` hra píše názvy přesně tak, jak se zadávají, tedy bez diakritiky. Na velikosti písmen nezáleží. `Jdi Dok` je totéž jako `jdi dok`. `jdi laboratoř` platné místo není a vypíše `Tam se odsud nedá jít.`
 
-## 1. Námět a cíl hry
+Složka `kotva prototyp` je jen školní nástřel chůze. Tohle zadání popisuje hru, která se podle něj teprve naprogramuje. Prototyp se tímto dokumentem nemění.
 
-Hráč je pilot malého záchranného člunu. V 03:10 mu ze stanice Kotva přijde automatické SOS: „Únik. Dok 2. Neotevírej laboratoř.“ Než doletí, signál spadne. Dok 2 je otevřený, posádka rádio nebere, stanice svítí jen nouzově.
+## 1. Téma a zadání hry
 
-**Cíl:** zjistit, že poplach z laboratoře je falešný, donést důkaz technikovi Markovi a odletět s ním.
+### Příběh
 
-**Začátek:** hráč sedí ve svém člunu, přisátém k doku 2. Inventář je prázdný. Dveře laboratoře jsou zavřené. Karanténní svorka drží člun u stanice, takže odletět hned nejde. Marek je v dílně za zavřenými dveřmi a hráč k němu do místnosti nikdy nevejde.
+Hráč je pilot malého záchranného člunu. V 03:10 mu ze stanice Kotva přijde automatické SOS: „Únik. Dok 2. Neotevírej laboratoř.“ Než doletí, signál spadne. Dok 2 je otevřený, člun posádky chybí, stanice svítí jen nouzově.
 
-**Výhra:** hráč vytáhne záznam z rozbitého čidla, dá ho Markovi a na člunu zadá `odlet`. Marek přijde servisní šachtou, dveře dílny zůstanou zavřené. Oba odletí.
+Poplach je falešný. Únik hlásí jediné rozbité čidlo. Vzorek ve schránce je v pořádku, dokud schránka zůstane zavřená. Většina posádky odletěla. Na stanici zůstali dva lidé. Technik Marek se zavřel v dílně a nikomu neotevře, dokud neuvidí záznam z čidla. Zdravotnice Eva zůstala v ošetřovně. Do jejich místností hráč vejde, k Markovi za vnitřní dveře ne.
 
-**Prohra, dva způsoby:**
+Karanténní svorka drží člun u stanice. Servisní šachta, kterou Marek na konci přijde do člunu, není místnost a hráč ji neprochází.
 
-1. Hráč otevře vzorkovou schránku v laboratoři. Únik je pak skutečný a hra skončí.
-2. Hráč má záznam z čidla u sebe, Markovi ho nedal a zadá `odlet`. Svorka povolí, ale Marek zůstane na stanici.
+### Výhra
+
+Hráč donese Markovi záznam z čidla, v komoře zadá kód svorky a na člunu zadá `odlet`. Marek přijde šachtou. Oba odletí.
 
 `konec` hru jen vypne. Není to výhra ani prohra.
 
-Hra nemá časový limit. Dokud hráč neprohraje, pořád se dá dojít k výhře. Záznam, karta a nářadí se při správném použití nezničí tak, aby další krok zmizel. Jediná věc, která z inventáře odejde natrvalo, je záznam předaný Markovi, a to už je krok k výhře.
+### Prohra
+
+Jsou přesně dva způsoby. Oba hru hned ukončí.
+
+1. `otevri schranka` v laboratoři. Únik je pak skutečný.
+2. Hráč má záznam u sebe, Markovi ho nedal a na člunu zadá `odlet`. Svorka záznam přijme jako důkaz a člun odletí. Marek zůstane v dílně.
+
+Dokud hráč neprohraje, pořád se dá dojít k výhře. Jediná věc, která z batohu zmizí natrvalo dřív než kvůli postupu, se nesmí ztratit omylem: klíč zůstane v zámku zásuvky a pojistka v panelu, obojí je krok kupředu a nejde vrátit, protože zásuvka už je otevřená a proud už jde. Záznam odejde jen předáním Markovi, a to je taky krok k výhře. Karta, nářadí, rukavice a hadr se nezničí.
+
+Hra nemá časový limit.
+
+### Prostory
+
+Dvanáct míst. Mapa je v `mapa.png` ve stejné složce.
+
+| Příkaz | Nadpis | Východy v tomto pořadí | Na začátku |
+| --- | --- | --- | --- |
+| clun | ČLUN | dok | otevřeno, start i výhra |
+| dok | DOK 2 | clun, prstenec | otevřeno |
+| prstenec | PRSTENEC | dok, kajuty, dilna, velin, sklad, laborator | do laboratoře zavřeno |
+| kajuty | KAJUTY | prstenec, osetrovna | otevřeno |
+| osetrovna | OŠETŘOVNA | kajuty | otevřeno |
+| dilna | DÍLNA | prstenec | otevřeno, vnitřní dveře se neprocházejí |
+| velin | VELÍN | prstenec, strojovna, komora | do komory zavřeno |
+| strojovna | STROJOVNA | velin | otevřeno |
+| sklad | SKLAD | prstenec, sklenik | otevřeno |
+| sklenik | SKLENÍK | sklad | otevřeno |
+| komora | KOMORA | velin | vstup zavřený, chce proud |
+| laborator | LABORATOŘ | prstenec | vstup zavřený, chce proud a kartu |
+
+Zpátky se chodí stejnou chodbou. Žádná nová chodba se uprostřed hry neobjeví. Odemčený přechod zůstane otevřený.
+
+Zamčené přechody:
+
+- `jdi laborator` z prstence, dokud nejde proud: `Dveře laboratoře jsou bez proudu.` Hráč zůstane v prstenci.
+- `jdi laborator` z prstence, proud už jde a karta ještě nebyla použita: `Dveře laboratoře jsou na kartu.` Hráč zůstane.
+- Po `pouzij karta` v prstenci už `jdi laborator` vejde a později i zpátky.
+- `jdi komora` z velína, dokud nejde proud: `Dveře komory jsou bez proudu.` Hráč zůstane ve velínu.
+- Po proudu už `jdi komora` vejde a později i zpátky.
+
+Laboratoř se ve výpisu východů prstence píše i zavřená. Komora se ve výpisu velína píše i zavřená.
+
+`jdi` bez parametru: `Zadej, kam mám jít.` Cesta, která neexistuje: `Tam se odsud nedá jít.`
+
+Po vstupu, po `prozkoumej` bez parametru, po startu nové hry a po úspěšném `nacti` hra vypíše místo v tomto pořadí, bez prázdných řádků mezi nimi:
+
+1. nadpis,
+2. jeden řádek popisu podle stavu,
+3. `Na zemi leží: …` jen když tu leží přenosná věc, více věcí čárkou v pořadí, v jakém tu přibyly,
+4. `Východy: …` v pořadí z tabulky.
+
+Popisy. Přenosné věci v nich nejsou, ty jdou jen do řádku `Na zemi leží`.
+
+- clun: `Sedíš v kabině člunu, přisátého k doku 2. Na panelu svítí poslední SOS.`
+- dok: `Přistávací modul je prázdný. Člun posádky chybí. U stěny je roztržený štítek.`
+- prstenec, dveře zavřené: `Kruhová chodba. Na zdi je nouzové schéma. Dveře laboratoře jsou zavřené.`
+- prstenec, dveře otevřené: poslední věta se změní na `Dveře laboratoře jsou otevřené.`
+- kajuty, zásuvka zavřená: `Dvě kóje, otevřené skříňky a nedopitý hrnek. V jedné kóji je zamčená zásuvka.`
+- kajuty, zásuvka otevřená: poslední věta se změní na `V jedné kóji je otevřená zásuvka. V ní leží deník.`
+- osetrovna: `Převržené lehátko a skříň s obvazy. U stěny stojí Eva.`
+- dilna, dokud Marek záznam nedostal: `Ponk a vnitřní dveře. Zpoza nich je slyšet Marek.`
+- dilna po předání: `Ponk a vnitřní dveře. Zpoza nich Marek odpovídá a čeká, až odletíš. Dveře zůstávají zavřené.`
+- velin, bez proudu: `Tmavý pult. Obrazovky jsou mrtvé. Uprostřed je rozvodný panel. Dveře komory jsou bez proudu.`
+- velin, s proudem: `Pult svítí nouzově. Rozvodný panel drží pojistku. Dveře komory jsou otevřené.`
+- strojovna: `Generátor běží naprázdno. Na zdi je rozvaděč s odklopenými dvířky.`
+- sklad, truhla zavřená: `Regály a zelená truhla u zdi. Na víku je číselník.`
+- sklad, truhla otevřená: `Regály a otevřená zelená truhla. Číselník je klidný.`
+- sklenik: `Vypnuté lampy a suché truhlíky.`
+- komora, svorka drží: `Úzká přechodová komora. Na stěně je svorková konzole. Světlo na ní je červené.`
+- komora, svorka volná: poslední věta se změní na `Světlo na ní je zelené.`
+- laborator: `Nouzové světlo, čidlo s červenou kontrolkou a displej. U zdi je zavřená schránka s nápisem NEOTEVÍRAT.` Popis se po sundání krytu nemění.
+
+### Věci
+
+Hráč unese nejvýš **3 věci**. Váha se nepoužívá.
+
+| Věc | Začátek | Dá se nést | K čemu je | Po použití | Nutná k výhře | Tvar ve větě Sebral/Položil |
+| --- | --- | --- | --- | --- | --- | --- |
+| karta | dok, na zemi | ano | v prstenci otevře laboratoř, ale až když jde proud | zůstane hráči | ano | kartu |
+| klic | není, vznikne v ošetřovně po `mluv eva` | ano | v kajutách otevře zásuvku s deníkem | zmizí, zůstane v zámku | ano | klíč |
+| rukavice | sklenik, na zemi | ano | k ničemu, ve vítězném scénáři se pokládají | zůstane | ne | rukavice |
+| hadr | sklenik, na zemi, hned za rukavicemi | ano | k ničemu | zůstane | ne | hadr |
+| naradi | není, vypadne z truhly po `otevri truhla` | ano | v laboratoři sundá kryt čidla | zůstane hráči | ano | nářadí |
+| pojistka | není, objeví se ve strojovně po `prozkoumej rozvadec` | ano | ve velínu zapne proud | zmizí, zůstane v panelu | ano | pojistku |
+| zaznam | není, vypadne z čidla po `pouzij naradi cidlo` | ano | důkaz pro Marka, nebo sobecký odlet | když ho dostane Marek, zmizí | ano | záznam |
+
+Na začátku leží ve skleníku dvě věci, v doku jedna. V ostatních místnostech na začátku na zemi nic není.
+
+Pevné věci, nejdou sebrat ani položit: sos, stitek, schema, zasuvka, denik, rozvadec, panel, truhla, konzole, cidlo, displej, schranka, dvere. Postavy taky ne.
+
+`seber` bez parametru: `Co mám sebrat?` Věc tu není a hráč ji nemá u sebe: `To tady není.` Už ji nese: `To už máš u sebe.` Pevná věc nebo postava: `To neuneseš.` Batoh je plný: `Víc toho neuneseš. Maximum jsou 3 věci.` Úspěch: `Sebral jsi kartu.` a hned pod tím dva řádky batohu. Tvar věci je podle tabulky.
+
+`poloz` bez parametru: `Co mám položit?` Věc u sebe není: `To u sebe nemáš.` Úspěch: `Položil jsi kartu.` Věc přibude na konec řádku `Na zemi leží` v aktuálním místě a hned pod tím se vypíšou dva řádky batohu.
+
+Řádky batohu se vypisují jen po `seber`, po `poloz` a po `prozkoumej batoh`. První je `Neseš: karta, naradi` v pořadí sebrání, nebo `Nemáš u sebe nic.` Druhý je `Obsazeno: X/3`.
+
+`prozkoumej` u přenosné věci, když ji hráč nese nebo leží v místnosti:
+
+- karta: `Bílá servisní karta. Na rubu je tužkou laboratoř.`
+- klic: `Malý klíč od zásuvky v kajutách.`
+- rukavice: `Pracovní rukavice. Na zámek ani na čidlo nestačí.`
+- hadr: `Ušpiněný hadr. K ničemu.`
+- naradi: `Šroubovák a malý klíč na kryt čidla.`
+- pojistka: `Nožová pojistka do rozvodu ve velínu.`
+- zaznam: `Čip z čidla 2. Pořád stejná hodnota úniku a tužkou: schránka drží.`
+
+### Rozšiřující prvky
+
+Čtyři. Každý má níže jednoho autora.
+
+#### Eva, postava, osetrovna
+
+`mluv eva` jen v ošetřovně. Mimo ošetřovnu: `Eva tu není.`
+
+Dokud klíč ještě nevznikl:
+
+`„Jsem Eva, ošetřovna. Klíč od zásuvky v kajutách mám u sebe. Kapitán řekl, ať deník nikomu nedávám, ale vy jste záchrana. Nechám ho na zemi.“`
+
+Klíč se objeví na zemi ošetřovny. Když už na zemi je nebo ho hráč nese: `„Klíč už máš. Deník je v kajutách, v zásuvce.“` Když už je zásuvka otevřená: `„Zásuvka je otevřená. Já odsud nejdu, dokud neuvidím, že poplach byl falešný.“`
+
+`dej` Evě čehokoli, co hráč nese: `„To si nech. Já nic nepotřebuju.“` Věc zůstane hráči. Eva nikam nechodí.
+
+`prozkoumej eva` v ošetřovně: `Eva z ošetřovny. Stojí u zdi a čeká, až na ni někdo promluví.`
+
+Bez `mluv eva` klíč nevznikne, zásuvka zůstane zavřená a hra nejde vyhrát.
+
+#### Marek, postava, dilna
+
+Celou hru stojí za vnitřními dveřmi. Do místnosti hráče nepustí a sám jí neprojde. Na konci odejde šachtou do člunu.
+
+`mluv marek` jen v dílně. Jinde: `Marek tu není.`
+
+Dokud záznam nedostal a hráč ho u sebe nemá:
+
+`Zpoza dveří: „Jestli jsi záchrana, laboratoř neotvírej. Čidlo řve od tří. Já odsud nevylezu, dokud neuvidím záznam z čidla. Pode dveře. Nikam nejdu.“`
+
+Když hráč záznam u sebe má:
+
+`„Slyším, že něco neseš. Dej mi ten záznam pode dveře.“`
+
+Když záznam už má a svorka ještě drží:
+
+`„Záznam sedí. Čidlo lže. Svorku ti pustím, ale kód musíš zadat ty. V komoře, 0310. Dveře dílny nechám zavřené.“`
+
+Když je svorka volná:
+
+`„Svorka je volná. Běž na člun a odleť, já tam budu.“`
+
+`prozkoumej marek` v dílně: `Marek je za vnitřními dveřmi. Ven nechce.`
+
+`dej zaznam marek` v dílně, hráč záznam má a Marek ho ještě nemá: záznam zmizí. Marek řekne:
+
+`„Stejná hodnota pořád dokola. Schránka držela. Čidlo je mrtvé. Svorku ti pustím, ale kód zadáš ty. V komoře, 0310. Do člunu vlezu servisní šachtou, dveře dílny nechám zavřené.“`
+
+Od té chvíle konzole v komoře smí svorku pustit. Dveře dílny zůstávají zavřené. `dej` jiné věci: `„To si nevezmu. Chci záznam z čidla.“` Věc zůstane hráči.
+
+Bez předání záznamu svorka nepovolí a `odlet` se záznamem v batohu je prohra.
+
+#### Truhla, kontejner, sklad
+
+Na začátku zavřená. Nářadí v ní není vidět a na zemi neleží.
+
+`otevri truhla` v skladu, deník ještě nebyl přečten: `Na číselníku je kód. Neznáš ho.` Truhla zůstane zavřená.
+
+`otevri truhla` v skladu po úspěšném `precist denik`: `Číselník cvakne. V truhle je nářadí. Vypadlo na zem.` Nářadí přibude na zem skladu. Znovu: `Truhla už je otevřená.`
+
+Hráč číslice nepíše. Kód 4402 je v textu deníku, ale zámek se otevře příkazem `otevri truhla` až podle toho, že deník už byl přečten. `prozkoumej truhla` před čtením: `Zelená truhla. Na číselníku je kód, který neznáš.` Po čtení: `Zelená truhla. Kód z deníku je 4402. Otevře se příkazem otevři truhla.` Po otevření: `Truhla je otevřená a prázdná.`
+
+Mimo sklad: `Tady žádná truhla není.`
+
+Bez `otevri truhla` nářadí nevznikne a hra nejde vyhrát.
+
+#### Schránka, kontejner, laborator
+
+`prozkoumej schranka`: `Kovová schránka, těsnění celé. Nápis: NEOTEVÍRAT. Vzorek je stabilní, dokud je schránka zavřená.`
+
+`otevri schranka` v laboratoři hru prohraje. Mimo laboratoř: `Tady žádná schránka není.`
+
+#### Rozvaděč, jiný prvek, strojovna
+
+Pojistka na začátku hry neexistuje. `prozkoumej rozvadec` ve strojovně, dokud pojistka nevznikla: `V rozvaděči chybí pojistka. Leží pod ním na zemi.` Pojistka přibude na zem strojovny. Podruhé, ať už leží na zemi, je v batohu nebo je spotřebovaná: `Rozvaděč je prázdný. Pojistka už v něm není.`
+
+Bez tohoto prozkoumání pojistka nevznikne, proud nenaskočí a hra nejde vyhrát.
+
+### Příkazy
+
+Hráč píše do konzole. Hra po každém příkazu vypíše výsledek a čeká. Prázdný řádek: `Napiš nějaký příkaz.` Neznámý příkaz, nebo víc slov, než příkaz bere: `Tomu nerozumím. Napiš pomoc.` `prosim otevri dvere` je neznámý příkaz. Volným větám hra nerozumí.
+
+Základ, který do osmi nových příkazů nepatří: `jdi`, `seber`, `poloz`, `konec`, `pomoc`, `napoveda`.
+
+Nové příkazy, každý je ve vítězném scénáři a bez něj hra nejde vyhrát: `prozkoumej`, `precist`, `pouzij`, `otevri`, `mluv`, `dej`, `zadej`, `odlet`.
+
+`uloz` a `nacti` hra mít musí. Do osmi nových příkazů se nepočítají a k výhře nutné nejsou.
+
+| Příkaz | Parametry | Co udělá |
+| --- | --- | --- |
+| jdi | přesně jedno místo | přechod, nebo hláška zamčených dveří |
+| seber | přesně jedna věc | do batohu |
+| poloz | přesně jedna věc | na zem |
+| prozkoumej | nic, nebo jedno slovo | místo, batoh, věc, nebo rozvaděč |
+| precist | přesně jedno slovo | text, deník navíc odemkne truhlu |
+| pouzij | věc a nejvýš jeden cíl | klíč, pojistka, karta, nářadí |
+| otevri | přesně jedno slovo | truhla, nebo prohra na schránce |
+| mluv | přesně jedna postava | Eva nebo Marek |
+| dej | přesně věc a postava | předání záznamu Markovi |
+| zadej | přesně jeden kód | svorka v komoře |
+| odlet | žádné | jen na člunu |
+| napoveda | žádné | jedna věta, stav nemění |
+| pomoc | žádné | seznam příkazů, stav nemění |
+| uloz | žádné | přepis save.txt |
+| nacti | žádné | načtení save.txt |
+| konec | žádné | konec bez uložení |
+
+`konec` vypíše `Hra ukončena. Nic se neukládá.` a program skončí.
+
+#### prozkoumej
+
+Bez parametru znovu vypíše aktuální místo. `prozkoumej batoh` kdekoli vypíše dva řádky batohu a nic nemění.
+
+S parametrem se bere první, co platí:
+
+1. Přenosná věc je v batohu nebo leží tady: její popis.
+2. `rozvadec` ve strojovně: text výše a při prvním použití vznik pojistky.
+3. Pevná věc nebo postava, která v místnosti je: její popis.
+4. Jinak: `To tady nevidíš.`
+
+Další texty pevných věcí:
+
+- cidlo, kryt nahoře: `Kryt čidla je přišroubovaný nakřivo. Kontrolka bliká červeně.`
+- cidlo, kryt dole: `Kryt je dole. Uvnitř byla jen záznamová karta, žádná trhlina.`
+- denik, sos, stitek, schema, displej: `To se čte příkazem precist.`
+- zasuvka, zavřená: `Zásuvka v kóji. Otevře se klíčem.`
+- zasuvka, otevřená: `Zásuvka je otevřená. Uvnitř leží deník.`
+- dvere v dílně: `Vnitřní dveře. Drží je Marek. Nejdou otevřít.`
+- dvere v prstenci, bez proudu: `Dveře laboratoře. Zámek je bez proudu.`
+- dvere v prstenci, proud je, ještě zavřené: `Dveře laboratoře. Otevřou se kartou.`
+- dvere v prstenci, otevřené: `Dveře laboratoře jsou otevřené.`
+- dvere ve velínu, bez proudu: `Dveře komory. Jsou bez proudu.`
+- dvere ve velínu, s proudem: `Dveře komory jsou otevřené.`
+- panel, bez proudu: `Rozvodný panel. Chybí v něm pojistka.`
+- panel, s proudem: `Rozvodný panel drží pojistku. Proud jde.`
+- konzole, svorka drží: `Svorková konzole. Červená kontrolka. Čeká na kód.`
+- konzole, svorka volná: `Svorková konzole. Zelená kontrolka. Svorka je volná.`
+
+#### precist
+
+Číst jde jen věc, která je v místnosti. Stav nemění, kromě deníku.
+
+- `precist sos` na člunu: `„Únik. Dok 2. Neotevírej laboratoř.“ Pod tím je čas 03:10 a pak už nic. Signál spadl.`
+- `precist stitek` v doku: `Laboratoř. Vzorek 4. Neotevírat schránku. Zbytek je utržený.`
+- `precist schema` v prstenci: `Dok, prstenec, kajuty, ošetřovna, dílna, velín, strojovna, sklad, skleník, komora, laboratoř. Laboratoř je na schématu označená jako karanténa.`
+- `precist denik` v kajutách, zásuvka zavřená: `Deník je v zamčené zásuvce.` Deník se nepřečte a truhla zůstane zamčená.
+- `precist denik` v kajutách, zásuvka otevřená: `03:02 Čidlo v laboratoři hlásí únik. Jen to jedno. 03:04 Kapitán: laboratoř neotvírat, jedeme záchranným modulem. 03:06 Marek nejde. Zavřel se v dílně a nikomu neotevře, dokud neuvidí důkaz. 03:08 Kód truhly ve skladu: 4402.` Od této chvíle je deník přečtený, i když hráč příkaz zopakuje.
+- `precist displej` v laboratoři: `Čidlo 2: ÚNIK. Pořád stejná hodnota, žádný nárůst. Pod displejem je tužkou: schránka drží, čidlo lže.`
+
+Jinde nebo u špatného názvu: `To se tady číst nedá.` Bez parametru: `Co mám přečíst?`
+
+Bez úspěšného `precist denik` truhla nejde otevřít a hra nejde vyhrát. Čtení SOS, štítku, schématu ani displeje truhlu neodemkne.
+
+#### pouzij
+
+Použít jde jen věc z batohu. Kontrola v tomto pořadí, platí první hláška:
+
+1. Věc není v batohu, nebo `pouzij` bez věci: `To u sebe nemáš.` když věc byla zadaná a hráč ji nemá. Bez věci: `Co mám použít?`
+2. Cíl k věci nepatří: `Klíč se na to nehodí.` `Pojistka se na to nehodí.` `Karta se na to nehodí.` `Nářadí se na to nehodí.` U záznamu jeho vlastní věta níž. U rukavic a hadru `To se na to nehodí.`
+3. Chybí cíl, nebo tu takový cíl není.
+4. Akce už proběhla.
+5. Akce se provede.
+
+Klíč. Cíl musí být `zasuvka`. Bez cíle: `Na co chceš klíč použít?` Mimo kajuty: `Tady žádná zásuvka není.` V kajutách, zásuvka zavřená: `Klíč se v zámku otočí a zůstane v něm. Zásuvka je otevřená.` Klíč zmizí z batohu. Zásuvka už otevřená: `Zásuvka už je otevřená.`
+
+Pojistka. Cíl musí být `panel`. Bez cíle: `Na co chceš pojistku použít?` Mimo velín: `Tady žádný panel není.` Ve velínu, proud ještě nejde: `Pojistku zasuneš. Rozvod naskočí. Dveře laboratoře a komory dostanou proud.` Pojistka zmizí. Proud už jde: `Proud už jde.`
+
+Karta. `pouzij karta` a `pouzij karta dvere` jsou totéž. Jiný cíl: `Karta se na to nehodí.` Mimo prstenec: `Tady nejsou dveře, ke kterým by se karta hodila.` V prstenci bez proudu: `Zámek laboratoře je bez proudu.` V prstenci, proud jde, dveře zavřené: `Zámek laboratoře cvakne. Dveře zůstávají otevřené.` Karta zůstane. Už otevřené: `Dveře laboratoře už jsou otevřené.`
+
+Nářadí. Cíl musí být `cidlo`. Bez cíle: `Na co chceš nářadí použít?` Mimo laboratoř: `Tady žádné čidlo není.` V laboratoři, kryt nahoře: `Odšroubuješ kryt. Uvnitř není trhlina ani pěna, jen záznamová karta čidla. Vypadla na zem.` Záznam přibude na zem laboratoře. Nářadí zůstane. Kryt už dole: `Kryt už je dole a záznam jsi vytáhl.`
+
+Záznam, s cílem i bez něj: `Záznam se nepoužívá takhle. Dej ho Markovi. Když s ním odletíš ty, necháš ho tam.`
+
+Bez `pouzij` se neotevře zásuvka, nenaskočí proud, neotevře se laboratoř a nevznikne záznam. Hra nejde vyhrát.
+
+#### otevri
+
+Bez parametru: `Co mám otevřít?`
+
+- `otevri truhla` podle odstavce o truhle.
+- `otevri schranka` v laboratoři: `Těsnění sykne. To, co mělo zůstat ve schránce, je v místnosti. Prohra.` Program skončí.
+- `otevri schranka` jinde: `Tady žádná schránka není.`
+- `otevri zasuvka`: `Zásuvka se otvírá klíčem.`
+- `otevri dvere` v prstenci bez proudu: `Dveře laboratoře jsou bez proudu.` S proudem a ještě zavřené: `Dveře laboratoře se otvírají kartou.` Otevřené: `Dveře laboratoře už jsou otevřené.`
+- `otevri dvere` v dílně: `Marek je drží zevnitř. Tudy neprojdeš.`
+- `otevri dvere` ve velínu bez proudu: `Dveře komory jsou bez proudu.` S proudem: `Dveře komory už jsou otevřené.`
+- `otevri dvere` jinde: `Tady žádné takové dveře nejsou.`
+- Cokoli jiného, třeba `otevri denik`: `To otevřít nejde.`
+
+#### mluv
+
+Bez parametru: `S kým mám mluvit?` Jiné jméno než `eva` nebo `marek`: `Takovou postavu tu nevidíš.`
+
+#### dej
+
+Bez věci: `Co mám dát?` Věc je, postava chybí: `Komu to mám dát?`
+
+Pořadí, platí první:
+
+1. Postava není `eva` ani `marek`: `Takovou postavu tu nevidíš.`
+2. Eva a hráč není v ošetřovně, nebo Marek a hráč není v dílně: `Eva tu není.` nebo `Marek tu není.`
+3. Hráč věc nemá: `To u sebe nemáš.`
+4. Eva, věc u sebe: `„To si nech. Já nic nepotřebuju.“`
+5. Marek a věc není záznam: `„To si nevezmu. Chci záznam z čidla.“`
+6. Jinak se záznam předá, jak je u Marka.
+
+#### zadej
+
+Bez kódu: `Jaký kód mám zadat?` Mimo komoru: `Kód se zadává na konzoli v komoře.`
+
+V komoře:
+
+- cokoli jiného než `0310`: `Konzole kód odmítne.`
+- `0310`, Marek záznam ještě nemá: `Konzole kód zná, ale svorka zůstane zamčená. Nejdřív musí záznam vidět Marek.` Svorka dál drží.
+- `0310`, Marek záznam má a svorka ještě drží: `Konzole pípnou. Karanténní svorka povolí. Člun už nic nedrží.`
+- svorka už je volná: `Svorka už je volná.`
+
+Bez `zadej 0310` po předání záznamu člun zůstane přichycený a `odlet` není výhra.
+
+#### odlet
+
+Mimo člun: `Odletět můžeš jen ze svého člunu.`
+
+Na člunu:
+
+- Hráč má záznam u sebe a Marek ho nemá: `Přiložíš záznam ke svorce a ta povolí. Odlepíš se od Kotvy. Marek zůstane v dílně. Prohra.` Program skončí. Tohle nastane i tehdy, když svorka ještě drží.
+- Marek záznam nemá a hráč ho u sebe nemá: `Karanténní svorka člun drží. Poplach z laboratoře pořád běží.` Hra pokračuje. Není to prohra, ani když záznam leží na zemi.
+- Marek záznam má a svorka ještě drží: `Marek už záznam má, ale svorka pořád drží. Kód se zadává v komoře.` Hra pokračuje.
+- Svorka je volná: `Svorka je volná. Než se odlepíš, v přechodové komoře cvakne poklop a Marek si sedne na sedačku. Nic neříká. Vyhrál jsi.` Program skončí.
+
+Svorka je volná jen po `zadej 0310` v situaci, kdy Marek záznam už má. Výhra tedy nejde bez předání a bez kódu. Sobecký odlet nejde na začátku hry. Jde až ve chvíli, kdy hráč záznam nese a místo Markovi ho přiloží ke svorce.
+
+#### napoveda
+
+Vypíše první větu, která ještě platí. Stav nemění.
+
+1. Klíč ještě nevznikl: `V ošetřovně je Eva. Promluv s ní.`
+2. Klíč leží na zemi: `Klíč leží na zemi. Seber ho a použij ho na zásuvku v kajutách.`
+3. Klíč je v batohu a zásuvka je zavřená: `Klíč použij na zásuvku v kajutách.`
+4. Zásuvka je otevřená a deník nebyl přečten: `Přečti deník v kajutách.`
+5. Deník byl přečten a truhla je zavřená: `Truhla ve skladu se teď dá otevřít.`
+6. Truhla je otevřená, kryt čidla je ještě nahoře a nářadí není v batohu: `Nářadí musíš mít u sebe. Z truhly vypadlo na zem skladu.`
+7. Pojistka ještě nevznikla: `V strojovně prozkoumej rozvaděč.`
+8. Pojistka už vznikla, není spotřebovaná a není v batohu: `Pojistku musíš sebrat a použít ji na panel ve velínu.`
+9. Pojistka je v batohu: `Pojistku použij na panel ve velínu.`
+10. Proud jde, laboratoř je zavřená a karta není v batohu: `Kartu od laboratoře musíš mít u sebe. Na začátku leží v doku.`
+11. Proud jde, laboratoř je zavřená a karta je v batohu: `Kartu použij v prstenci.`
+12. Laboratoř je otevřená, kryt je nahoře a nářadí je v batohu: `Nářadím sundej v laboratoři kryt čidla.`
+13. Záznam už vznikl a Marek ho nemá: `Záznam z čidla dej Markovi v dílně. Když s ním odletíš ty, necháš ho tam.` Když ho hráč zrovna nenese, stejná věta platí pořád. Má ho jít sebrat.
+14. Marek záznam má a svorka drží: `V komoře zadej 0310.`
+15. Svorka je volná: `Vrať se na člun a zadej odlet. Schránku v laboratoři neotvírej.`
+
+#### pomoc
+
+Vždy, beze změny stavu, přesně tyto dva řádky. Pořadí příkazů je dané, nesmí záviset na tom, v jakém pořadí je drží mapa v paměti.
+
+```
+Příkazy: jdi, seber, poloz, prozkoumej, precist, pouzij, otevri, mluv, dej, zadej, odlet, napoveda, pomoc, uloz, nacti, konec.
+Příkazy se píšou bez diakritiky. Na velikosti písmen nezáleží.
+```
+
+#### uloz a nacti
+
+`uloz` zapíše `save.txt` do složky, odkud se hra spouští, a starý soubor přepíše. Vypíše `Hra uložena do save.txt.`
+
+`nacti`, když soubor není: `Žádná uložená hra.` Rozehraná hra se nezmění.
+
+`nacti`, když soubor nejde přečíst, chybí v něm údaj, nebo porušuje pravidla níž: `Uložená hra je poškozená.` Rozehraná hra se nezmění.
+
+`nacti`, když je soubor v pořádku: `Hra načtena.` a pod tím výpis místa, kde hráč stojí.
+
+Soubor je text UTF-8, jeden údaj na řádek:
+
+```
+misto clun
+inventar karta,naradi
+zem sklenik:rukavice,hadr
+klic spotrebovan
+pojistka inventar
+zasuvka otevrena
+denik precten
+proud ne
+truhla otevrena
+laborator zavrena
+kryt nahoze
+zaznam neni
+svorka drzi
+```
+
+`inventar prazdny`, když batoh nic nemá. Řádek `zem` je jen u místa, kde něco leží, věci v pořadí výpisu. `klic` a `pojistka` mají hodnotu `neni`, `zeme`, `inventar` nebo `spotrebovan`. Když jsou `zeme`, jejich místo je na řádku `zem`, ne v druhé hodnotě. `zaznam` má hodnotu `neni`, `zeme`, `inventar` nebo `marek`.
+
+Soubor je poškozený, když neplatí všechna tato pravidla:
+
+- je tu všech třináct řádků a žádný navíc, místa a věci jsou známé,
+- batoh nemá víc než 3 věci a žádná věc v něm není dvakrát,
+- karta, rukavice, hadr a nářadí jsou každé právě jednou, buď v batohu, nebo na nějakém `zem`,
+- klíč a pojistka nejsou zároveň spotřebované a zároveň v batohu nebo na zemi,
+- záznam není zároveň `marek` a zároveň v batohu nebo na zemi,
+- kryt `nahoze` patří k záznamu `neni`, kryt `dole` k záznamu, který už není `neni`,
+- otevřená laboratoř má proud `ano`,
+- volná svorka má záznam `marek`,
+- přečtený deník má otevřenou zásuvku, otevřená zásuvka má klíč `spotrebovan`,
+- proud `ano` má pojistku `spotrebovan`,
+- otevřená truhla má přečtený deník,
+- klíč nebo pojistka `zeme` opravdu leží na nějakém řádku `zem`.
+
+Výhra a prohra se neukládají. Program v tu chvíli skončí. Další spuštění začne novou hru, dokud hráč nezadá `nacti`.
+
+### Proč bez nového příkazu nejde vyhrát
+
+- `prozkoumej`: pojistka vznikne jen prozkoumáním rozvaděče. Bez proudu nejdou dveře laboratoře ani komory.
+- `precist`: truhla se otevře až po přečtení deníku. SOS ani jiné texty nestačí.
+- `pouzij`: bez něj zůstane zavřená zásuvka, mrtvý proud, zavřená laboratoř a kryt čidla.
+- `otevri`: nářadí je jen v truhle.
+- `mluv`: klíč vznikne jen rozhovorem s Evou.
+- `dej`: konzole svorku pustí až když má záznam Marek. Odlet se záznamem v batohu je prohra.
+- `zadej`: po předání záznamu člun pořád drží svorka, dokud v komoře není `0310`.
+- `odlet`: výhra se nestane žádným jiným příkazem.
+
+`poloz` ve vítězném scénáři je, protože batoh má tři místa a scénář rukavice sebere. Hráč, který rukavice nevezme, může vyhrát i bez položení. Rukavice k výhře nejsou. `jdi` a `seber` jsou základní příkazy a scénář je používá.
 
 ## 2. Mapa
 
-Šest míst. Mapa je nakreslená v obrázku `mapa.png`, který leží ve stejné složce jako tento dokument:
-
 ![Mapa stanice Kotva](mapa.png)
 
-Zjednodušeně:
+Zeleně je člun. Tam hra začíná a tam se zadává `odlet`. Čárkovaně jsou dva přechody zavřené na začátku: laboratoř (nejdřív proud, potom karta) a komora (proud). Plná čára je od začátku průchozí.
 
 ```
-                 kajuty
-                   |
-clun —— dok —— prstenec —— dilna
-                   |
-              laborator
-         (na začátku zavřeno, chce kartu)
+                 osetrovna
+                     |
+                   kajuty
+                     |
+clun —— dok —— prstenec —— dilna —— sklad —— sklenik
+                     |
+                   velin —— strojovna
+                     |
+                   komora
+                     
+laborator je z prstence, na začátku zavřená
 ```
 
 | Odkud | Kam | Na začátku |
 | --- | --- | --- |
 | clun | dok | otevřeno |
 | dok | clun, prstenec | otevřeno |
-| prstenec | dok, kajuty, dilna | otevřeno |
-| prstenec | laborator | zavřeno, otevře karta, pak už zůstane otevřeno |
-| kajuty | prstenec | otevřeno |
+| prstenec | dok, kajuty, dilna, velin, sklad | otevřeno |
+| prstenec | laborator | zavřeno, nejdřív proud z pojistky, pak karta |
+| kajuty | prstenec, osetrovna | otevřeno |
+| osetrovna | kajuty | otevřeno |
 | dilna | prstenec | otevřeno |
+| velin | prstenec, strojovna | otevřeno |
+| velin | komora | zavřeno, chce proud |
+| strojovna | velin | otevřeno |
+| sklad | prstenec, sklenik | otevřeno |
+| sklenik | sklad | otevřeno |
+| komora | velin | otevřeno, jakmile se do ní dá vejít |
 | laborator | prstenec | otevřeno, jakmile se do ní dá vejít |
 
-Zpátky se chodí stejnými průlezy. Žádná chodba se uprostřed hry nově neobjeví. To, co Marek na konci odemkne, není další místnost. Je to karanténní svorka, která drží člun. Hráč celou dobu může přecházet mezi člunem, dokem, prstencem, kajutami a dílnou.
+Na mapě jsou i věci a prvky: karta v doku, Eva v ošetřovně, deník v kajutách, Marek v dílně, truhla ve skladu, rukavice a hadr ve skleníku, rozvaděč ve strojovně, panel ve velínu, konzole v komoře, čidlo a schránka v laboratoři. Šachta na mapě není.
 
-Do dílny hráč vejde. Dveře, za kterými stojí Marek, jsou vnitřní dveře té místnosti a nedají se projít. Servisní šachta, kterou Marek na konci přijde do člunu, také není místnost. Hráč ji neprochází.
+## 3. Vítězný scénář
 
-## 3. Lokality
+Čtyřicet čtyři kroků od nové hry až po výhru. Batoh je obsah po provedení kroku. Pomlčka znamená, že se batoh nezměnil.
 
-### Clun
+| # | Příkaz | Prostor potom | Batoh | Co se změnilo |
+| --- | --- | --- | --- | --- |
+| 1 | precist sos | clun | prázdný | nic, jen text SOS |
+| 2 | jdi dok | dok | prázdný | hráč je v doku, na zemi je karta |
+| 3 | seber karta | dok | karta | karta už neleží v doku |
+| 4 | jdi prstenec | prstenec | karta | hráč je v prstenci |
+| 5 | jdi kajuty | kajuty | karta | hráč je v kajutách, zásuvka zavřená |
+| 6 | jdi osetrovna | osetrovna | karta | hráč je u Evy |
+| 7 | mluv eva | osetrovna | karta | na zemi ošetřovny vznikl klic |
+| 8 | seber klic | osetrovna | karta, klic | klíč už neleží na zemi |
+| 9 | jdi kajuty | kajuty | karta, klic | hráč je u zavřené zásuvky |
+| 10 | pouzij klic zasuvka | kajuty | karta | klíč zmizel, zásuvka je otevřená |
+| 11 | precist denik | kajuty | karta | deník je přečtený, truhla se smí otevřít |
+| 12 | jdi prstenec | prstenec | karta | hráč je v prstenci |
+| 13 | jdi sklad | sklad | karta | hráč je u zavřené truhly |
+| 14 | jdi sklenik | sklenik | karta | na zemi jsou rukavice a hadr |
+| 15 | seber rukavice | sklenik | karta, rukavice | rukavice už neleží ve skleníku, hadr ano |
+| 16 | jdi sklad | sklad | karta, rukavice | hráč je u truhly |
+| 17 | otevri truhla | sklad | karta, rukavice | truhla je otevřená, na zemi je naradi |
+| 18 | seber naradi | sklad | karta, rukavice, naradi | nářadí už neleží na zemi, batoh je plný |
+| 19 | jdi prstenec | prstenec | karta, rukavice, naradi | hráč je v prstenci |
+| 20 | jdi velin | velin | karta, rukavice, naradi | hráč je ve velínu, proud nejde |
+| 21 | jdi strojovna | strojovna | karta, rukavice, naradi | pojistka ještě neexistuje |
+| 22 | prozkoumej rozvadec | strojovna | karta, rukavice, naradi | na zemi vznikla pojistka |
+| 23 | poloz rukavice | strojovna | karta, naradi | rukavice leží ve strojovně |
+| 24 | seber pojistka | strojovna | karta, naradi, pojistka | pojistka už neleží na zemi |
+| 25 | jdi velin | velin | karta, naradi, pojistka | hráč je u panelu |
+| 26 | pouzij pojistka panel | velin | karta, naradi | pojistka zmizela, proud jde, komora je otevřená |
+| 27 | jdi prstenec | prstenec | karta, naradi | laboratoř je pořád na kartu |
+| 28 | pouzij karta | prstenec | karta, naradi | dveře laboratoře zůstávají otevřené |
+| 29 | jdi laborator | laborator | karta, naradi | hráč je v laboratoři, kryt je nahoře |
+| 30 | pouzij naradi cidlo | laborator | karta, naradi | kryt je dole, na zemi je zaznam |
+| 31 | seber zaznam | laborator | karta, naradi, zaznam | záznam už neleží na zemi |
+| 32 | jdi prstenec | prstenec | karta, naradi, zaznam | hráč je v prstenci |
+| 33 | jdi dilna | dilna | karta, naradi, zaznam | hráč je u Markových dveří |
+| 34 | mluv marek | dilna | karta, naradi, zaznam | Marek chce záznam, stav zámků se nemění |
+| 35 | dej zaznam marek | dilna | karta, naradi | záznam má Marek, konzole smí pustit svorku |
+| 36 | jdi prstenec | prstenec | karta, naradi | hráč je v prstenci |
+| 37 | jdi velin | velin | karta, naradi | komora je otevřená |
+| 38 | jdi komora | komora | karta, naradi | hráč je u konzole, světlo je červené |
+| 39 | zadej 0310 | komora | karta, naradi | svorka povolí |
+| 40 | jdi velin | velin | karta, naradi | hráč je ve velínu |
+| 41 | jdi prstenec | prstenec | karta, naradi | hráč je v prstenci |
+| 42 | jdi dok | dok | karta, naradi | hráč je v doku |
+| 43 | jdi clun | clun | karta, naradi | hráč je na člunu |
+| 44 | odlet | clun | karta, naradi | výhra, Marek nastoupí, program skončí |
 
-Start. Kabina záchranného člunu, přisátá k doku 2. Na panelu je poslední SOS, čte se příkazem `precist sos`. Jediný východ je dok. Tady se zadává `odlet`. Žádná přenosná věc tu na začátku není. **Pro postup povinná:** odtud se odlétá.
+### Kde se příkaz použije poprvé
 
-### Dok
-
-Prázdný přistávací modul. Záchranný člun posádky chybí, na podlaze jsou jen odřené kolejnice. Na začátku tu leží karta. U stěny je roztržený štítek, ten se jen čte. Východy: clun a prstenec. **Pro postup povinná:** bez karty se laboratoř neotevře.
-
-### Prstenec
-
-Chodba mezi dokem, kajutami, dílnou a laboratoří. Na zdi je nouzové schéma stanice, jen ke čtení. Dveře laboratoře jsou zavřené, dokud hráč v téhle chodbě nepoužije kartu. Žádná přenosná věc tu na začátku není. **Pro postup povinná:** tudy se chodí a tady se kartou otvírá laboratoř.
-
-### Kajuty
-
-Dvě kóje, otevřené skříňky, nedopitý hrnek. Na stole leží deník, jen ke čtení. Z deníku je poznat, že poplach hlásilo jediné čidlo a že kapitán nechtěl laboratoř otevírat. Východ je jen prstenec. Nic se tu neodnáší. **Pro postup nepovinná:** deník je nápověda, výhra jde i bez něj.
-
-### Dilna
-
-Ponk, na začátku na něm leží nářadí, a vnitřní dveře. Za nimi je Marek a ven nechce. Nářadí se dá sebrat. Dveře se nedají otevřít ani kartou. Východ je jen prstenec. **Pro postup povinná:** je tu nářadí a Marek.
-
-### Laborator
-
-Příkaz pro vstup je `jdi laborator`. Vstup jen z prstence a jen po použití karty. Uvnitř je rozbité čidlo, displej a zavřená schránka se vzorkem. Vejít dovnitř je bezpečné. Nebezpečné je až otevření schránky. Záznam z čidla tu na začátku neleží. Objeví se na zemi laboratoře, až hráč nářadím sundá kryt. Východ je prstenec. **Pro postup povinná:** tady vznikne záznam.
-
-## 4. Předměty
-
-Hráč unese nejvýš **4 věci**. V celé hře existují jen tři přenosné, takže limit sám o sobě výhru nezablokuje.
-
-| Věc | Začátek | Dá se nést | K čemu je | Po použití | Nutná k výhře | Tvar v textech hry |
-| --- | --- | --- | --- | --- | --- | --- |
-| karta | podlaha v doku | ano | v prstenci odemkne laboratoř | zůstane hráči, dveře zůstanou otevřené | ano | kartu |
-| naradi | ponk v dílně | ano | v laboratoři sundá kryt čidla | zůstane hráči | ano | nářadí |
-| zaznam | není, vznikne pod krytem čidla | ano | důkaz pro Marka, nebo sobecký odlet | když ho dostane Marek, zmizí z hry | ano | záznam |
-
-Sloupec „Tvar v textech hry“ se používá ve větách `Sebral jsi …` a `Položil jsi …`.
-
-Pevné věci, nejdou sebrat ani položit: sos, stitek, schema, denik, displej, cidlo, schranka, dvere v dílně.
-
-`prozkoumej` u přenosných věcí, když je hráč má u sebe nebo je vidí:
-
-- karta: bílá servisní karta, na rubu je ručně laboratoř
-- naradi: šroubovák a malý klíč na kryt čidla
-- zaznam: čip z čidla 2, pořád stejná hodnota úniku, vedle ruční značka, že schránka drží tlak
-
-Když hráč kartu nebo nářadí položí, může je znovu sebrat. Když položí záznam, taky. Předání Markovi je jediný způsob, jak o záznam přijít, a pak už ho k výhře nepotřebuje.
-
-## 5. Postavy
-
-### Marek, dilna
-
-Technik. Celou hru stojí za vnitřními dveřmi dílny. Do místnosti hráče nepustí a sám jí neprojde. Na konci odejde servisní šachtou rovnou do člunu, mimo mapu.
-
-`mluv marek` jen v dílně. Jinde: `Marek tu není.`
-
-Dokud nedostal záznam, a hráč ho u sebe nemá:
-
-`Zpoza dveří: „Jestli jsi záchrana, laboratoř neotvírej. Čidlo řve od tří. Já odsud nevylezu, dokud neuvidím záznam z čidla. Pode dveře. Nikam nejdu.“`
-
-Když hráč záznam u sebe má a Marek ho ještě nedostal:
-
-`„Slyším, že něco neseš. Dej mi ten záznam pode dveře.“`
-
-`dej zaznam marek` v dílně, hráč záznam má, Marek ho ještě nemá: záznam zmizí z inventáře. Marek řekne:
-
-`„Stejná hodnota pořád dokola. Schránka držela. Čidlo je mrtvé. Pouštím karanténní svorku. Do člunu vlezu servisní šachtou, dveře dílny nechám zavřené. Až budeš ready, odleť.“`
-
-Od té chvíle svorka člun pouští a `mluv marek` v dílně vypíše: `„Svorka je volná. Běž na člun a odleť, já tam budu.“` Dveře dílny zůstávají zavřené.
-
-`dej karta marek` nebo `dej naradi marek`: `„To si nevezmu. Chci záznam z čidla.“` Věc zůstane hráči.
-
-Jinde než v dílně `dej` Markovi: `Marek tu není.`
-
-U `dej` se kontroluje v tomto pořadí a vypíše se první hláška, která platí:
-
-1. Postava není `marek`, například `dej karta kapitan`: `Takovou postavu tu nevidíš.`
-2. Hráč není v dílně: `Marek tu není.`
-3. Hráč věc nemá v inventáři, například `dej zaznam marek` bez záznamu: `To u sebe nemáš.`
-4. Věc není záznam: `„To si nevezmu. Chci záznam z čidla.“`
-5. Jinak se záznam předá, jak je popsáno výše.
-
-U `mluv` platí totéž: jiná postava než `marek` vypíše `Takovou postavu tu nevidíš.`, mimo dílnu `Marek tu není.`
-
-Marek nic jiného nepřijímá, s hráčem nebojuje a po stanici ho hráč nevodí.
-
-## 6. Herní mechaniky
-
-### Pohyb
-
-`jdi` a název sousedního místa, například `jdi dok`.
-
-- Cesta neexistuje: `Tam se odsud nedá jít.` Hráč zůstane.
-- `jdi laborator` z prstence, dokud jsou dveře zavřené: `Dveře laboratoře jsou na kartu.` Hráč zůstane v prstenci.
-- Po odemčení už `jdi laborator` vejde a později i zpátky.
-- Po vstupu hra vypíše název místa, statický popis, řádek s přenosnými věcmi, které tu právě leží, a východy.
-
-Výpis místa má vždy tyto řádky v tomto pořadí, bez prázdných řádků mezi nimi:
-
-1. nadpis velkými písmeny podle tabulky níže,
-2. statický popis jako jeden řádek,
-3. `Na zemi leží: …`, jen když tu nějaká přenosná věc leží,
-4. `Východy: …` v pořadí podle tabulky. Laboratoř se v prstenci vypisuje i tehdy, když je zavřená.
-
-| Místo v příkazu | Nadpis | Východy v tomto pořadí |
+| Příkaz | První krok | Proč bez něj nejde vyhrát |
 | --- | --- | --- |
-| clun | ČLUN | dok |
-| dok | DOK 2 | clun, prstenec |
-| prstenec | PRSTENEC | dok, kajuty, dilna, laborator |
-| kajuty | KAJUTY | prstenec |
-| dilna | DÍLNA | prstenec |
-| laborator | LABORATOŘ | prstenec |
+| precist | 1 | Truhla zůstane zavřená, dokud není přečtený deník. To je krok 11. |
+| jdi | 2 | Základní příkaz. Bez chůze hráč nedojde k věcem ani na člun. |
+| seber | 3 | Základní příkaz. Karta, klíč, nářadí, pojistka a záznam se musí nést. |
+| mluv | 7 | Bez Evy nevznikne klíč a deník zůstane v zásuvce. |
+| pouzij | 10 | Bez klíče, pojistky, karty a nářadí se zásuvka, proud, laboratoř a čidlo nepohnou. |
+| otevri | 17 | Nářadí je jen uvnitř truhly. |
+| prozkoumej | 22 | Pojistka vznikne jen v rozvaděči. Bez ní nejde proud. |
+| poloz | 23 | Základní příkaz. Ve scénáři uvolní třetí místo v batohu. K výhře nutný není, když hráč rukavice nevezme. |
+| dej | 35 | Bez předání Markovi konzole svorku nepustí a odlet se záznamem je prohra. |
+| zadej | 39 | Po předání záznamu člun pořád drží svorka. |
+| odlet | 44 | Výhra se jiným příkazem nestane. |
 
-Stejný výpis se objeví po spuštění nové hry (hráč je na člunu), po `prozkoumej` bez parametru a po úspěšném `nacti`.
+`napoveda`, `pomoc`, `uloz`, `nacti` a `konec` ve scénáři nejsou. Jsou to systémové příkazy.
 
-Statický popis přenosné věci neobsahuje. Když v místnosti aspoň jedna leží, hra pod popis přidá `Na zemi leží: karta.` Více věcí oddělí čárkou, v pořadí, v jakém tu přibyly. Když tu žádná není, ten řádek se nevypíše. Pevné věci zůstávají ve statickém popisu, protože se neodnášejí. Položí-li hráč nářadí v kajutách, statický text kajut se nezmění a přibude `Na zemi leží: naradi.`
+### Prohrávající scénáře
 
-Statické popisy:
+Z nové hry nejde prohrát hned. Schránka je až v laboratoři a záznam vznikne až pod krytem.
 
-- clun: `Sedíš v kabině člunu, přisátého k doku 2. Na panelu svítí poslední SOS.`
-- dok: `Přistávací modul je prázdný. Člun posádky chybí. U stěny je roztržený štítek.`
-- prstenec: `Kruhová chodba. Na zdi je nouzové schéma. Dveře laboratoře jsou zavřené.` Po odemčení se poslední věta změní na `Dveře laboratoře jsou otevřené.`
-- kajuty: `Otevřené skříňky a nedopitý hrnek. Na stole leží deník.`
-- dilna, dokud Marek záznam nedostal: `Ponk a vnitřní dveře. Zpoza nich je slyšet Marek.`
-- dilna po předání záznamu: `Ponk a vnitřní dveře. Zpoza nich Marek odpovídá a čeká, až odletíš. Dveře zůstávají zavřené.`
-- laborator: `Nouzové světlo, čidlo s červenou kontrolkou a displej. U zdi je zavřená schránka s nápisem NEOTEVÍRAT.` Po sundání krytu se tento popis nemění.
+Schránka. Hráč dojde do otevřené laboratoře a zadá `otevri schranka`. Hra vypíše text prohry a skončí. Na batohu nezáleží.
 
-### Čtení
+Sobecký odlet. Po kroku 31, tedy se záznamem v batohu a bez kroku 35, hráč dojde na člun a zadá `odlet`. Jedna taková cesta je `jdi prstenec`, `jdi dok`, `jdi clun`, `odlet`. Hra vypíše text prohry a skončí. Marek záznam nedostal.
 
-`precist` a název. Text se jen vypíše, stav světa se nezmění. Číst jde jen v místnosti, kde věc je.
+## 4. Texty, které hra vypíše
 
-- `precist sos` na člunu: `„Únik. Dok 2. Neotevírej laboratoř.“ Pod tím je čas 03:10 a pak už nic. Signál spadl.`
-- `precist stitek` v doku: `Laboratoř. Vzorek 4. Neotevírat schránku. Zbytek je utržený.`
-- `precist schema` v prstenci: `Dok, prstenec, kajuty, dílna, laboratoř. Laboratoř je na schématu označená jako karanténa.`
-- `precist denik` v kajutách: `03:02 Čidlo v laboratoři hlásí únik. Jen to jedno. 03:04 Kapitán: laboratoř neotvírat, jedeme záchranným modulem. 03:06 Marek nejde. Zavřel se v dílně a nikomu neotevře, dokud neuvidí důkaz.`
-- `precist displej` v laboratoři: `Čidlo 2: ÚNIK. Pořád stejná hodnota, žádný nárůst. Pod displejem je tužkou: schránka drží, čidlo lže.`
+### Úvod
 
-Jinde nebo u špatného názvu: `To se tady číst nedá.`
+Po spuštění nové hry, před prvním příkazem:
 
-### Inventář
+```
+Stanice Kotva. 03:10, automatické SOS: „Únik. Dok 2. Neotevírej laboratoř.“
+Než jsi doletěl, signál spadl. Jsi přisátý k doku 2. Napiš pomoc.
 
-`inventar` vypíše dva řádky. První je `Neseš: karta, naradi` (věci oddělené čárkou, v pořadí, v jakém je hráč sebral), nebo `Nemáš u sebe nic.` Druhý je `Obsazeno: X/4`, kde X je počet nesených věcí.
+ČLUN
+Sedíš v kabině člunu, přisátého k doku 2. Na panelu svítí poslední SOS.
+Východy: dok
+```
 
-`seber karta` přesune věc z místa do inventáře a vypíše `Sebral jsi kartu.` (tvar věci podle tabulky v kapitole 4). Selže, když tu není (`To tady není.`), když už ji hráč nese (`To už máš u sebe.`), když je pevná (`To neuneseš.`) nebo když už jsou 4 věci (`Víc toho neuneseš. Maximum jsou 4 věci.`).
+### Kroky 1 až 44
 
-`poloz karta` položí věc na zem aktuálního místa a vypíše `Položil jsi kartu.` Věc přibude na konec řádku `Na zemi leží`. Bez ní: `To u sebe nemáš.`
+Přesný text po příkazu. Výpis místa je celý, včetně řádků, které v tom kroku jsou.
 
-### Použití věcí, pořadí kontrol
+1. `„Únik. Dok 2. Neotevírej laboratoř.“ Pod tím je čas 03:10 a pak už nic. Signál spadl.`
 
-Použít jde jen věc, kterou hráč nese. Věc ležící na zemi ani neznámá věc (`pouzij banan`) použít nejde: `To u sebe nemáš.`
+2.
 
-U každého `pouzij` se kontroluje v tomto pořadí a vypíše se první hláška, která platí:
+```
+DOK 2
+Přistávací modul je prázdný. Člun posádky chybí. U stěny je roztržený štítek.
+Na zemi leží: karta.
+Východy: clun, prstenec
+```
 
-1. Hráč věc nemá v inventáři: `To u sebe nemáš.`
-2. Zadaný cíl se k věci nehodí (platí v jakémkoli místě): `Karta se na to nehodí.`, `Nářadí se na to nehodí.`, u záznamu jeho vlastní hláška, jinak `To se na to nehodí.`
-3. Chybí cíl, který věc potřebuje, nebo tu žádný není: `Na co chceš nářadí použít?`, `Tady nejsou dveře, ke kterým by se karta hodila.` nebo `Tady žádné čidlo není.`
-4. Akce už byla provedena: `Dveře laboratoře už jsou otevřené.` nebo `Kryt už je dole a záznam jsi vytáhl.`
-5. Jinak se akce provede.
+3.
 
-### Karta a laboratoř
+```
+Sebral jsi kartu.
+Neseš: karta.
+Obsazeno: 1/3.
+```
 
-`pouzij karta` v prstenci, hráč kartu má, dveře jsou zavřené: dveře se odemknou a zůstanou otevřené. Karta zůstane v inventáři. Text: `Zámek laboratoře cvakne. Dveře zůstávají otevřené.`
+4.
 
-Už otevřené: `Dveře laboratoře už jsou otevřené.`
+```
+PRSTENEC
+Kruhová chodba. Na zdi je nouzové schéma. Dveře laboratoře jsou zavřené.
+Východy: dok, kajuty, dilna, velin, sklad, laborator
+```
 
-Jinde než v prstenci: `Tady nejsou dveře, ke kterým by se karta hodila.`
+5.
 
-Bez karty: `To u sebe nemáš.`
+```
+KAJUTY
+Dvě kóje, otevřené skříňky a nedopitý hrnek. V jedné kóji je zamčená zásuvka.
+Východy: prstenec, osetrovna
+```
 
-`otevri` na dveře laboratoře nebo na dveře dílny kartu nenahrazuje. V prstenci `otevri dvere` napíše `Dveře laboratoře se otvírají kartou.` V dílně `otevri dvere` napíše `Marek je drží zevnitř. Tudy neprojdeš.`
+6.
 
-### Čidlo
+```
+OŠETŘOVNA
+Převržené lehátko a skříň s obvazy. U stěny stojí Eva.
+Východy: kajuty
+```
 
-`pouzij naradi cidlo` jen v laboratoři, s nářadím v inventáři, dokud záznam nevznikl: kryt spadne, na zemi laboratoře se objeví zaznam, nářadí zůstane hráči. Text: `Odšroubuješ kryt. Uvnitř není trhlina ani pěna, jen záznamová karta čidla. Vypadla na zem.`
+7. `„Jsem Eva, ošetřovna. Klíč od zásuvky v kajutách mám u sebe. Kapitán řekl, ať deník nikomu nedávám, ale vy jste záchrana. Nechám ho na zemi.“`
 
-Podruhé: `Kryt už je dole a záznam jsi vytáhl.`
+8.
 
-Bez nářadí: `To u sebe nemáš.`
+```
+Sebral jsi klíč.
+Neseš: karta, klic.
+Obsazeno: 2/3.
+```
 
-Mimo laboratoř: `Tady žádné čidlo není.`
+9. Stejný výpis kajut jako v kroku 5.
 
-`pouzij naradi` bez cíle: `Na co chceš nářadí použít?`
+10. `Klíč se v zámku otočí a zůstane v něm. Zásuvka je otevřená.`
 
-`pouzij karta dvere` v prstenci je totéž jako `pouzij karta`. Jiný cíl u karty, třeba `pouzij karta cidlo`: `Karta se na to nehodí.` Stav se nezmění.
+11. `03:02 Čidlo v laboratoři hlásí únik. Jen to jedno. 03:04 Kapitán: laboratoř neotvírat, jedeme záchranným modulem. 03:06 Marek nejde. Zavřel se v dílně a nikomu neotevře, dokud neuvidí důkaz. 03:08 Kód truhly ve skladu: 4402.`
 
-`pouzij naradi` na cokoliv jiného než `cidlo`, třeba `pouzij naradi schranka`: `Nářadí se na to nehodí.`
+12. Stejný výpis prstence jako v kroku 4.
 
-`pouzij zaznam` na cokoliv: `Záznam se nepoužívá takhle. Dej ho Markovi, nebo s ním odleť z člunu.`
+13.
 
-Jakákoliv jiná dvojice věci a cíle: `To se na to nehodí.`
+```
+SKLAD
+Regály a zelená truhla u zdi. Na víku je číselník.
+Východy: prstenec, sklenik
+```
 
-### Prozkoumání
+14.
 
-`prozkoumej` u pevné věci, která je v místnosti:
+```
+SKLENÍK
+Vypnuté lampy a suché truhlíky.
+Na zemi leží: rukavice, hadr.
+Východy: sklad
+```
 
-- schranka: `Kovová schránka, těsnění celé. Nápis: NEOTEVÍRAT. Vzorek je stabilní, dokud je schránka zavřená.`
-- cidlo, dokud je kryt nahoře: `Kryt čidla je přišroubovaný nakřivo. Kontrolka bliká červeně.`
-- cidlo po sundání krytu: `Kryt je dole. Uvnitř byla jen záznamová karta, žádná trhlina.`
-- denik, sos, stitek, schema, displej: `To se čte příkazem precist.` Text samotný `prozkoumej` nevypíše.
-- dvere v dílně: `Vnitřní dveře. Drží je Marek. Nejdou otevřít.`
-- dvere v prstenci, dokud jsou zavřené: `Dveře laboratoře. Otevřou se kartou.`
-- dvere v prstenci po odemčení: `Dveře laboratoře jsou otevřené.`
+15.
 
-### Schránka a otevírání
+```
+Sebral jsi rukavice.
+Neseš: karta, rukavice.
+Obsazeno: 2/3.
+```
 
-`otevri schranka` v laboratoři: schránka se otevře, hra vypíše prohru a skončí. `Těsnění sykne. To, co mělo zůstat ve schránce, je v místnosti. Prohra.`
+16. Stejný výpis skladu jako v kroku 13.
 
-Mimo laboratoř: `Tady žádná schránka není.`
+17. `Číselník cvakne. V truhle je nářadí. Vypadlo na zem.`
 
-`otevri dvere` v prstenci: `Dveře laboratoře se otvírají kartou.` V dílně: `Marek je drží zevnitř. Tudy neprojdeš.` Jinde: `Tady žádné takové dveře nejsou.`
+18.
 
-Jiné `otevri`, třeba `otevri denik`: `To otevřít nejde.` Čtení je `precist`, ne `otevri`.
+```
+Sebral jsi nářadí.
+Neseš: karta, rukavice, naradi.
+Obsazeno: 3/3.
+```
 
-### Odlet
+19. Stejný výpis prstence jako v kroku 4.
 
-`odlet` jen na člunu. Jinde: `Odletět můžeš jen ze svého člunu.`
+20.
 
-- Marek ještě nedostal záznam a hráč ho nemá u sebe: `Karanténní svorka člun drží. Poplach z laboratoře pořád běží.` Hra pokračuje. Tohle není prohra, ani když záznam leží někde na zemi.
-- Hráč má záznam u sebe a Marek ho nedostal: svorka povolí, hra skončí prohrou. `Přiložíš záznam ke svorce a ta povolí. Odlepíš se od Kotvy. Marek zůstane v dílně. Prohra.`
-- Marek záznam dostal: výhra, i když hráč už záznam u sebe nemá. `Svorka je volná. Než se odlepíš, v přechodové komoře cvakne poklop a Marek si sedne na sedačku. Nic neříká. Vyhrál jsi.`
+```
+VELÍN
+Tmavý pult. Obrazovky jsou mrtvé. Uprostřed je rozvodný panel. Dveře komory jsou bez proudu.
+Východy: prstenec, strojovna, komora
+```
 
-Sobecký odlet tedy nejde omylem na začátku. Jde až ve chvíli, kdy hráč důkaz má a místo Markovi ho použije na svorku.
+21.
 
-### Nápověda a pomoc
+```
+STROJOVNA
+Generátor běží naprázdno. Na zdi je rozvaděč s odklopenými dvířky.
+Východy: velin
+```
 
-`pomoc` vždy vypíše seznam příkazů z kapitoly 9. Stav hry nemění.
+22. `V rozvaděči chybí pojistka. Leží pod ním na zemi.`
 
-`napoveda` vypíše jednu větu podle prvního bodu, který ještě není hotový:
+23.
 
-- hráč nemá kartu a laboratoř je zavřená: `Karta od laboratoře leží v doku.`
-- laboratoř je zavřená a hráč kartu má: `Kartu použij v prstenci.`
-- záznam ještě nevznikl a hráč nemá nářadí: `Nářadí je na ponku v dílně.`
-- záznam ještě nevznikl a hráč nářadí má: `Nářadím sundej v laboratoři kryt čidla.`
-- záznam existuje a Marek ho nemá: `Záznam z čidla dej Markovi v dílně. Když s ním odletíš ty, necháš ho tam.`
-- Marek záznam má: `Vrať se na člun a zadej odlet. Schránku v laboratoři neotvírej.`
+```
+Položil jsi rukavice.
+Neseš: karta, naradi.
+Obsazeno: 2/3.
+```
 
-Když záznam leží v nějaké místnosti a není u hráče ani u Marka, třetí a čtvrtá věta se přeskočí a pátá platí pořád. Hráč ho má jít sebrat.
+24.
 
-### Uložení a načtení
+```
+Sebral jsi pojistku.
+Neseš: karta, naradi, pojistka.
+Obsazeno: 3/3.
+```
 
-`uloz` zapíše stav do `save.txt` ve složce, odkud se hra spouští, a starý soubor přepíše. `Hra uložena do save.txt.`
+25. Stejný výpis velína jako v kroku 20.
 
-`nacti` ho načte, vypíše `Hra načtena.` a pod tím výpis místa, kde hráč stojí. Když soubor není: `Žádná uložená hra.` Když soubor je, ale nejde přečíst nebo mu chybí uložený stav: `Uložená hra je poškozená.` V obou případech se rozehraná hra v paměti nezmění.
+26. `Pojistku zasuneš. Rozvod naskočí. Dveře laboratoře a komory dostanou proud.`
 
-Soubor je poškozený i tehdy, když v něm chybí některý údaj z kapitoly 8, obsahuje neznámé místo nebo věc, inventář má víc než 4 věci nebo je záznam zároveň u hráče i u Marka.
+27. Stejný výpis prstence jako v kroku 4. Dveře se v popisu otevřou až kartou, ne proudem.
 
-`konec` neukládá. Vypíše `Hra ukončena. Nic se neukládá.` a program skončí.
+28. `Zámek laboratoře cvakne. Dveře zůstávají otevřené.`
 
-Výhra a prohra se neukládají. Hra v tu chvíli vypíše text výhry nebo prohry a program skončí. Další spuštění začne novou hru, dokud hráč nezadá `nacti`.
+29.
 
-## 7. Data načtená při spuštění
+```
+LABORATOŘ
+Nouzové světlo, čidlo s červenou kontrolkou a displej. U zdi je zavřená schránka s nápisem NEOTEVÍRAT.
+Východy: prstenec
+```
 
-Nová hra si svět vezme z dat hry, ne z uložené pozice. Nové místo nebo nový text má přibýt do těchto dat, ne do chování příkazů.
+30. `Odšroubuješ kryt. Uvnitř není trhlina ani pěna, jen záznamová karta čidla. Vypadla na zem.`
 
-Načítá se:
+31.
 
-- místa: název v příkazu, nadpis, statický popis, východy v pořadí pro výpis, které východy jsou na začátku zavřené; prstenec má dva popisy (zavřené a otevřené dveře laboratoře), dílna také dva (před předáním záznamu a po něm)
-- přenosné věci: název, popis, tvar v textech hry (kartu, nářadí, záznam), počáteční místo, nebo že záznam ještě neexistuje
-- pevné věci ke čtení: kde jsou a jaký text `precist` vypíše
-- Marek: místo, tři fáze řeči (bez záznamu, záznam u hráče, záznam předaný)
-- schránka a čidlo: kde jsou a v jakém stavu začínají (schránka zavřená, kryt čidla nahoře)
-- svorka: není to věc v místnosti, jen stav „drží člun“ na začátku hry
-- stálé texty výhry, obou proher a chyb, kapacita 4, soubor `save.txt`
+```
+Sebral jsi záznam.
+Neseš: karta, naradi, zaznam.
+Obsazeno: 3/3.
+```
 
-Popisy míst a Marekova řeč se do uložené hry znovu nezapisují.
+32.
 
-## 8. Uložení rozehrané hry
+```
+PRSTENEC
+Kruhová chodba. Na zdi je nouzové schéma. Dveře laboratoře jsou otevřené.
+Východy: dok, kajuty, dilna, velin, sklad, laborator
+```
 
-Do `save.txt` patří jen to, co se během hraní změnilo.
+33.
 
-- aktuální místo hráče
-- obsah inventáře v pořadí, v jakém věci přibývaly
-- kde leží karta a nářadí, nebo že je hráč nese; když leží víc věcí v jedné místnosti, i jejich pořadí (podle něj se vypisuje `Na zemi leží`)
-- jestli už záznam vznikl, kde leží, jestli je v inventáři, nebo jestli ho má Marek
-- jestli jsou dveře laboratoře odemčené
-- jestli už byl sundán kryt čidla
+```
+DÍLNA
+Ponk a vnitřní dveře. Zpoza nich je slyšet Marek.
+Východy: prstenec
+```
 
-Když je `save.txt` poškozený nebo nečitelný, `nacti` vypíše `Uložená hra je poškozená.` a aktuální hra se nezmění.
+34. `„Slyším, že něco neseš. Dej mi ten záznam pode dveře.“`
 
-Příklad. Hráč sundal kryt, záznam má v kapse, stojí v prstenci a dveře laboratoře jsou otevřené. Po načtení nesmí kryt být zpátky, záznam nesmí ležet znovu na zemi laboratoře a laboratoř nesmí být zavřená. Marek pořád čeká na předání, protože záznam ještě nedostal.
+35. `„Stejná hodnota pořád dokola. Schránka držela. Čidlo je mrtvé. Svorku ti pustím, ale kód zadáš ty. V komoře, 0310. Do člunu vlezu servisní šachtou, dveře dílny nechám zavřené.“`
 
-## 9. Ovládání
+36. Stejný výpis prstence jako v kroku 32.
 
-Hráč píše příkazy do konzole. Hra po každém vypíše výsledek a čeká. `Jdi Dok` je totéž jako `jdi dok`. `jdi laboratoř` s diakritikou není platné místo, takže vypíše `Tam se odsud nedá jít.` Platí `laborator`.
+37.
 
-| Příkaz | Parametry | Co udělá |
-| --- | --- | --- |
-| jdi | název místa | přechod |
-| seber | název věci | do inventáře |
-| poloz | název věci | na zem |
-| inventar | žádné | výpis inventáře |
-| prozkoumej | nic, nebo věc | popis místa nebo věci |
-| precist | sos, stitek, schema, denik, displej | vypíše text |
-| pouzij | věc, někdy i cíl | karta otevře dveře, naradi cidlo sundá kryt, jiná dvojice se odmítne |
-| otevri | schranka nebo dvere | schránka je prohra, dveře se podle místa odmítnou |
-| mluv | marek | řeč podle fáze |
-| dej | věc a marek | předání |
-| napoveda | žádné | jedna nápověda |
-| pomoc | žádné | seznam příkazů |
-| uloz | žádné | zápis save.txt |
-| nacti | žádné | načtení save.txt |
-| odlet | žádné | jen na člunu, výhra nebo prohra nebo odmítnutí |
-| konec | žádné | konec bez uložení |
+```
+VELÍN
+Pult svítí nouzově. Rozvodný panel drží pojistku. Dveře komory jsou otevřené.
+Východy: prstenec, strojovna, komora
+```
 
-Neznámý příkaz: `Tomu nerozumím. Napiš pomoc.`
+38.
 
-Chybí parametr u `jdi`: `Zadej, kam mám jít.` U `seber`: `Co mám sebrat?` U `poloz`: `Co mám položit?` U `precist`: `Co mám přečíst?` U `pouzij`: `Co mám použít?` U `dej` bez věci: `Co mám dát?` U `dej` bez postavy: `Komu to mám dát?` U `mluv`: `S kým mám mluvit?` U `otevri`: `Co mám otevřít?`
+```
+KOMORA
+Úzká přechodová komora. Na stěně je svorková konzole. Světlo na ní je červené.
+Východy: velin
+```
 
-`prosim otevri dvere` je neznámý příkaz. Hra volným větám nerozumí.
+39. `Konzole pípnou. Karanténní svorka povolí. Člun už nic nedrží.`
 
-Víc slov, než kolik parametrů příkaz v tabulce má, je také neznámý příkaz, například `jdi dok rychle` nebo `inventar vsechno`: `Tomu nerozumím. Napiš pomoc.` Příkazy bez parametrů (`inventar`, `napoveda`, `pomoc`, `uloz`, `nacti`, `odlet`, `konec`) žádné slovo navíc nepřijímají. `pouzij` přijme věc a nejvýš jeden cíl, `dej` přesně věc a postavu, ostatní nejvýš jedno slovo.
+40. Stejný výpis velína jako v kroku 37.
 
-`prozkoumej` bez parametru znovu vypíše aktuální místo. `prozkoumej` na věc, která tu není a není v inventáři: `To tady nevidíš.`
+41. Stejný výpis prstence jako v kroku 32.
 
-## 10. Ukázka průběhu
+42.
+
+```
+DOK 2
+Přistávací modul je prázdný. Člun posádky chybí. U stěny je roztržený štítek.
+Východy: clun, prstenec
+```
+
+43.
 
 ```
 ČLUN
 Sedíš v kabině člunu, přisátého k doku 2. Na panelu svítí poslední SOS.
 Východy: dok
-
-> precist sos
-„Únik. Dok 2. Neotevírej laboratoř.“ Pod tím je čas 03:10 a pak už nic. Signál spadl.
-
-> odlet
-Karanténní svorka člun drží. Poplach z laboratoře pořád běží.
-
-> jdi dok
-DOK 2
-Přistávací modul je prázdný. Člun posádky chybí. U stěny je roztržený štítek.
-Na zemi leží: karta.
-Východy: clun, prstenec
-
-> seber karta
-Sebral jsi kartu.
-
-> jdi prstenec
-PRSTENEC
-Kruhová chodba. Na zdi je nouzové schéma. Dveře laboratoře jsou zavřené.
-Východy: dok, kajuty, dilna, laborator
-
-> jdi laborator
-Dveře laboratoře jsou na kartu.
-
-> pouzij karta
-Zámek laboratoře cvakne. Dveře zůstávají otevřené.
 ```
 
-### Vítězná cesta
+44. `Svorka je volná. Než se odlepíš, v přechodové komoře cvakne poklop a Marek si sedne na sedačku. Nic neříká. Vyhrál jsi.`
 
-Od nové hry:
+### Výhra a prohry
 
-1. `jdi dok`
-2. `seber karta`
-3. `jdi prstenec`
-4. `jdi dilna`
-5. `seber naradi`
-6. `jdi prstenec`
-7. `pouzij karta`
-8. `jdi laborator`
-9. `pouzij naradi cidlo`
-10. `seber zaznam`
-11. `jdi prstenec`
-12. `jdi dilna`
-13. `dej zaznam marek`
-14. `jdi prstenec`
-15. `jdi dok`
-16. `jdi clun`
-17. `odlet`
+Výhra je text kroku 44.
 
-Po kroku 17 hra vypíše text výhry z kapitoly 6 a skončí. Deník, štítek, schéma a displej k výhře nejsou potřeba. Jsou tam proto, aby hráč poznal, že laboratoř otevřít smí a schránku ne.
+Prohra schránkou: `Těsnění sykne. To, co mělo zůstat ve schránce, je v místnosti. Prohra.`
 
-### Prohrávající cesty
+Prohra odletem: `Přiložíš záznam ke svorce a ta povolí. Odlepíš se od Kotvy. Marek zůstane v dílně. Prohra.`
 
-V laboratoři `otevri schranka`. Hra skončí textem o syknutí těsnění.
+### Chyby
 
-Nebo po `seber zaznam`, bez `dej zaznam marek`, dojít na člun a zadat `odlet`. Hra skončí textem o tom, že Marek zůstal v dílně.
+Neznámý příkaz: `Tomu nerozumím. Napiš pomoc.`
+
+Prázdný řádek: `Napiš nějaký příkaz.`
+
+Chybí parametr: `Zadej, kam mám jít.` `Co mám sebrat?` `Co mám položit?` `Co mám přečíst?` `Co mám použít?` `Co mám otevřít?` `S kým mám mluvit?` `Co mám dát?` `Komu to mám dát?` `Jaký kód mám zadat?`
+
+Plný batoh: `Víc toho neuneseš. Maximum jsou 3 věci.`
+
+Nepřenosná věc: `To neuneseš.`
+
+Špatná cesta: `Tam se odsud nedá jít.`
+
+Zamčený přechod: `Dveře laboratoře jsou bez proudu.` `Dveře laboratoře jsou na kartu.` `Dveře komory jsou bez proudu.`
+
+Načtení: `Žádná uložená hra.` `Uložená hra je poškozená.`
+
+Ostatní věty u věcí, postav a použití jsou v kapitole 1 a platí i tady. Programátor nemá dopsat vlastní znění.
+
+### pomoc a napoveda
+
+Text `pomoc` je přesně ten ze sekce pomoc v kapitole 1.
+
+`napoveda` vypíše právě jednu z patnácti vět ze sekce napoveda v kapitole 1, podle prvního bodu, který platí. Na začátku nové hry je to `V ošetřovně je Eva. Promluv s ní.`
+
+## 5. Uživatelská příručka
+
+Kotva je textová hra v konzoli. Hraje se psaním příkazů.
+
+### Spuštění
+
+Hru dostaneš jako jeden soubor `.jar`. V té složce, kde soubor leží, ji spusť:
+
+```
+java -jar kotva.jar
+```
+
+Objeví se krátký úvod a místnost, ve které stojíš. Za `>` píšeš příkaz a potvrdíš ho entrem.
+
+### O co jde
+
+Jsi pilot záchranného člunu. Ze stanice Kotva přišlo SOS o úniku a o tom, že se nemá otevírat laboratoř. Signál spadl dřív, než jsi doletěl. Zjisti, co se na stanici stalo, a dostaň se z ní pryč i s tím, kdo tu ještě zůstal.
+
+Hra se dá vyhrát a dá se prohrát. Jak, to příručka neříká. Když nevíš, kam dál, napiš `napoveda`.
+
+### Příkazy
+
+Píšou se bez diakritiky. Na velikosti nezáleží. Každý příkaz je jedno slovo a za ním jen tolik údajů, kolik je tady uvedeno.
+
+| Napíšeš | Co se stane |
+| --- | --- |
+| jdi mistnost | jdeš do sousedního místa, jehož název hra ukáže ve východech |
+| seber vec | vezmeš věc z místa, když ji uneseš a vejde se do batohu |
+| poloz vec | položíš věc na zem |
+| prozkoumej | znovu vypíšeš místnost |
+| prozkoumej batoh | vypíšeš, co neseš |
+| prozkoumej vec | podíváš se na věc, která tu je nebo kterou neseš |
+| precist text | přečteš text, který na místě je |
+| pouzij vec cil | použiješ věc z batohu, někdy na konkrétní cíl |
+| otevri vec | otevřeš to, co otevřít jde |
+| mluv postava | promluvíš s člověkem, který tu je |
+| dej vec postava | podáš věc člověku |
+| zadej kod | zadáš kód tam, kde na něj konzole čeká |
+| odlet | zkusíš odletět, jen ze svého člunu |
+| napoveda | jedna nápověda k tomu, co ještě chybí |
+| pomoc | seznam příkazů |
+| uloz | uložíš rozehranou hru |
+| nacti | načteš uloženou hru |
+| konec | skončíš bez uložení |
+
+Slova mistnost, vec, cil, postava a kod v tabulce nejsou skutečné názvy. Skutečné názvy vypisuje hra ve východech, u věcí na zemi a v nápovědě. Batoh má tři místa. Po sebrání a položení hra sama vypíše, co neseš.
+
+### Uložení
+
+`uloz` zapíše hru do souboru `save.txt` ve složce, ze které jsi hru spustil. Stejný soubor se dalším uložením přepíše. `nacti` tě vrátí do uložené místnosti, s uloženým batohem a s uloženým stavem stanice. Když soubor chybí nebo je poškozený, rozehraná hra zůstane, jak je, a hra napíše proč. `konec`, výhra a prohra hru samy neuloží.
+
+## 6. Členové týmu
+
+Každý člen má dva nové příkazy. Každý příkaz a každý rozšiřující prvek má jednoho autora. `uloz` a `nacti` nejsou mezi osmi novými příkazy. Jména zbylých tří členů doplní tým, rozdělení příkazů se tím nemá rozbít: dvojice zůstávají pohromadě.
+
+| Jméno a příjmení | xname | Navržené příkazy | Rozšiřující prvky | Další podíl na návrhu |
+| --- | --- | --- | --- | --- |
+| Patrik Plaňanský | plap04 | prozkoumej, precist | rozvaděč | mapa, texty místností a věcí |
+| doplní tým | | pouzij, zadej | | proud, karta, čidlo, svorka |
+| doplní tým | | otevri, odlet | truhla, schránka | výhra a obě prohry |
+| doplní tým | | mluv, dej | Eva, Marek | dialogy |
+
+Základ `jdi`, `seber`, `poloz`, `konec`, `pomoc` a `napoveda` není přiřazený jednomu člověku. `uloz` a `nacti` navrhuje ten, kdo má `pouzij` a `zadej`, protože ukládají proud a kód svorky spolu s ostatním stavem.
