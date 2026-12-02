@@ -956,13 +956,13 @@ Slova mistnost, vec, cil, postava a kod v tabulce nejsou skutečné názvy. Skut
 
 ## 6. Členové týmu
 
-Každý člen má dva nové příkazy. Každý příkaz a každý rozšiřující prvek má jednoho autora. `uloz` a `nacti` nejsou mezi osmi novými příkazy. Jména zbylých tří členů doplní tým, rozdělení příkazů se tím nemá rozbít: dvojice zůstávají pohromadě.
+Každý člen má dva nové příkazy. Každý příkaz a každý rozšiřující prvek má jednoho autora. `uloz` a `nacti` nejsou mezi osmi novými příkazy. Příjmení a `xname` zbylých tří členů doplní tým před odevzdáním, rozdělení příkazů zůstává zachováno.
 
 | Jméno a příjmení | Uživatelské jméno (xname) | Navržené příkazy | Navržené rozšiřující prvky | Další podíl na návrhu |
 | --- | --- | --- | --- | --- |
 | Patrik Plaňanský | plap04 | prozkoumej, precist | rozvaděč | mapa, texty místností a věcí |
-| doplní tým | | pouzij, zadej | — *(implementuje `uloz` a `nacti`)* | proud, karta, čidlo, svorka |
-| doplní tým | | otevri, odlet | truhla, schránka | výhra a obě prohry |
-| doplní tým | | mluv, dej | Eva, Marek | dialogy |
+| Kryštof Kubový | *(doplnit)* | pouzij, zadej | — *(implementuje `uloz` a `nacti`)* | proud, karta, čidlo, svorka |
+| Tomáš Kotrlík | *(doplnit)* | otevri, odlet | truhla, schránka | výhra a obě prohry |
+| Marek Kučera | *(doplnit)* | mluv, dej | Eva, Marek | dialogy |
 
 Základ `jdi`, `seber`, `poloz`, `konec`, `pomoc` a `napoveda` není přiřazený jednomu člověku. `uloz` a `nacti` navrhuje ten, kdo má `pouzij` a `zadej`, protože ukládají proud a kód svorky spolu s ostatním stavem.
