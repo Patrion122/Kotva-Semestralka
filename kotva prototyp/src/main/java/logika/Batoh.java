@@ -35,13 +35,20 @@ public class Batoh {
         return null;
     }
 
-    public boolean obsahuje(String nazev) {
+    /**
+     * Najde věc v batohu podle názvu. Když ji batoh nemá, vrátí null.
+     */
+    public Vec najdi(String nazev) {
         for (Vec vec : veci) {
             if (vec.getNazev().equals(nazev)) {
-                return true;
+                return vec;
             }
         }
-        return false;
+        return null;
+    }
+
+    public boolean obsahuje(String nazev) {
+        return najdi(nazev) != null;
     }
 
     public boolean jePlny() {

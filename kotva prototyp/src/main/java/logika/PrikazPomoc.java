@@ -6,7 +6,7 @@ package logika;
 public class PrikazPomoc implements IPrikaz {
     @Override
     public String provedPrikaz(String... parametry) {
-        return "Příkazy: jdi, pomoc, konec.\n"
+        return "Příkazy: jdi, pomoc, konec, seber, poloz, prozkoumej.\n"
                 + "Příkazy se píšou bez diakritiky. Na velikosti písmen nezáleží.";
     }
 
