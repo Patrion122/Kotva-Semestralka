@@ -20,6 +20,8 @@ public class Hra {
         prikazy.vlozPrikaz(new PrikazSeber(this));
         prikazy.vlozPrikaz(new PrikazPoloz(this));
         prikazy.vlozPrikaz(new PrikazProzkoumej(this));
+        prikazy.vlozPrikaz(new PrikazOtevri(this));
+        prikazy.vlozPrikaz(new PrikazOdlet(this));
     }
 
     private Prostor zalozMapu() {
