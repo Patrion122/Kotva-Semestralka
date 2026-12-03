@@ -13,7 +13,9 @@ public class Hra {
 
     public Hra() {
         aktualni = zalozMapu();
-        // Příkazy se registrují níže
+        prikazy.vlozPrikaz(new PrikazJdi(this));
+        prikazy.vlozPrikaz(new PrikazPomoc());
+        prikazy.vlozPrikaz(new PrikazKonec(this));
     }
 
     private Prostor zalozMapu() {
