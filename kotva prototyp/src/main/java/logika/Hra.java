@@ -7,6 +7,7 @@ public class Hra {
     private Prostor aktualni;
     private final SeznamPrikazu prikazy = new SeznamPrikazu();
     private final Batoh batoh = new Batoh();
+    private Postava marek;
     private boolean konec;
     private boolean laboratorOtevrena;
     private boolean prohra;
@@ -22,6 +23,7 @@ public class Hra {
         prikazy.vlozPrikaz(new PrikazProzkoumej(this));
         prikazy.vlozPrikaz(new PrikazOtevri(this));
         prikazy.vlozPrikaz(new PrikazOdlet(this));
+        prikazy.vlozPrikaz(new PrikazMluv(this));
     }
 
     private Prostor zalozMapu() {
@@ -55,6 +57,11 @@ public class Hra {
                 "Deník je v zamčené zásuvce."));
         laborator.vlozVec(new Vec("schranka", false,
                 "Kovová schránka, těsnění celé. Nápis: NEOTEVÍRAT. Vzorek je stabilní, dokud je schránka zavřená."));
+
+        marek = new Postava("marek", dilna,
+                "Marek je za vnitřními dveřmi. Ven nechce.",
+                "Zpoza dveří: „Jestli jsi záchrana, laboratoř neotvírej. Čidlo řve od tří. "
+                        + "Já odsud nevylezu, dokud neuvidím záznam z čidla. Pode dveře. Nikam nejdu.“");
 
         return clun;
     }
@@ -93,6 +100,10 @@ public class Hra {
 
     public Batoh getBatoh() {
         return batoh;
+    }
+
+    public Postava getMarek() {
+        return marek;
     }
 
     public boolean jeKonec() {
