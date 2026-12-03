@@ -6,6 +6,7 @@ package logika;
 public class Hra {
     private Prostor aktualni;
     private final SeznamPrikazu prikazy = new SeznamPrikazu();
+    private final Batoh batoh = new Batoh();
     private boolean konec;
     private boolean laboratorOtevrena;
     private boolean prohra;
@@ -43,6 +44,13 @@ public class Hra {
         dilna.setVychod(prstenec);
         laborator.setVychod(prstenec);
 
+        dok.vlozVec(new Vec("karta", true,
+                "Bílá servisní karta. Na rubu je tužkou laboratoř."));
+        kajuty.vlozVec(new Vec("denik", false,
+                "Deník je v zamčené zásuvce."));
+        laborator.vlozVec(new Vec("schranka", false,
+                "Kovová schránka, těsnění celé. Nápis: NEOTEVÍRAT. Vzorek je stabilní, dokud je schránka zavřená."));
+
         return clun;
     }
 
@@ -76,6 +84,10 @@ public class Hra {
 
     public SeznamPrikazu getSeznamPrikazu() {
         return prikazy;
+    }
+
+    public Batoh getBatoh() {
+        return batoh;
     }
 
     public boolean jeKonec() {
