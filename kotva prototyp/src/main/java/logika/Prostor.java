@@ -1,6 +1,8 @@
 package logika;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -11,6 +13,7 @@ public class Prostor {
     private final String nadpis;
     private final String popis;
     private final Map<String, Prostor> vychody = new LinkedHashMap<>();
+    private final List<Vec> veci = new ArrayList<>();
 
     public Prostor(String nazev, String nadpis, String popis) {
         this.nazev = nazev;
@@ -38,12 +41,49 @@ public class Prostor {
         return vychody.get(nazevSouseda);
     }
 
+    public void vlozVec(Vec vec) {
+        veci.add(vec);
+    }
+
     /**
-     * Vrátí přehledný textový výpis místnosti a jejích východů.
+     * Odebere věc z místnosti podle názvu. Když tu není, vrátí null.
+     */
+    public Vec odeberVec(String nazev) {
+        Vec vec = najdiVec(nazev);
+        if (vec != null) {
+            veci.remove(vec);
+        }
+        return vec;
+    }
+
+    /**
+     * Najde věc v místnosti podle názvu. Když tu není, vrátí null.
+     */
+    public Vec najdiVec(String nazev) {
+        for (Vec vec : veci) {
+            if (vec.getNazev().equals(nazev)) {
+                return vec;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Vrátí přehledný textový výpis místnosti, věcí na zemi a východů.
      */
     public String vypis() {
-        return nadpis + "\n"
-                + popis + "\n"
-                + "Východy: " + String.join(", ", vychody.keySet());
+        String text = nadpis + "\n" + popis + "\n";
+
+        List<String> naZemi = new ArrayList<>();
+        for (Vec vec : veci) {
+            if (vec.jePrenositelna()) {
+                naZemi.add(vec.getNazev());
+            }
+        }
+        if (!naZemi.isEmpty()) {
+            text += "Na zemi leží: " + String.join(", ", naZemi) + ".\n";
+        }
+
+        return text + "Východy: " + String.join(", ", vychody.keySet());
     }
 }
