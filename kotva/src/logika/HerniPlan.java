@@ -1,5 +1,7 @@
 package logika;
 
+import prvky.Eva;
+import prvky.Marek;
 import prvky.RozsirujiciPrvek;
 import prvky.Rozvadec;
 
@@ -176,6 +178,8 @@ public class HerniPlan {
      */
     private void zaregistrujPrvky() {
         pridejPrvek(new Rozvadec(getProstor("strojovna")));
+        pridejPrvek(new Eva(getProstor("osetrovna")));
+        pridejPrvek(new Marek(getProstor("dilna")));
     }
 
     private void pridejPrvek(RozsirujiciPrvek prvek) {
