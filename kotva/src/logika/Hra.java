@@ -6,9 +6,11 @@ import prikazy.PrikazKonec;
 import prikazy.PrikazNapoveda;
 import prikazy.PrikazPoloz;
 import prikazy.PrikazPomoc;
+import prikazy.PrikazPouzij;
 import prikazy.PrikazPrecist;
 import prikazy.PrikazProzkoumej;
 import prikazy.PrikazSeber;
+import prikazy.PrikazZadej;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -48,6 +50,8 @@ public class Hra {
         platnePrikazy.vlozPrikaz(new PrikazNapoveda(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPomoc());
         platnePrikazy.vlozPrikaz(new PrikazKonec(this));
+        platnePrikazy.vlozPrikaz(new PrikazPouzij(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazZadej(herniPlan));
     }
 
     /**
