@@ -35,7 +35,8 @@ public class TextoveRozhrani {
                     System.out.println();
                     break;
                 }
-                System.out.println(hra.zpracujPrikaz(radek));
+                // Některé konzole (např. PowerShell při přesměrování) posílají na začátek neviditelný znak BOM.
+                System.out.println(hra.zpracujPrikaz(radek.replace("﻿", "")));
             }
         } catch (IOException e) {
             System.out.println("Vstup nejde přečíst. Hra končí.");
