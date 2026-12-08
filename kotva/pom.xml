@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>cz.vse.kotva</groupId>
-    <artifactId>kotva</artifactId>
+    <artifactId>kotva-hra</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
@@ -30,6 +30,8 @@
 
     <build>
         <finalName>kotva</finalName>
+        <sourceDirectory>src</sourceDirectory>
+        <testSourceDirectory>test</testSourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -43,7 +45,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>cz.vse.kotva.main.Start</mainClass>
+                            <mainClass>main.Start</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
