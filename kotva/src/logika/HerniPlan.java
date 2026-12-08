@@ -4,6 +4,8 @@ import prvky.Eva;
 import prvky.Marek;
 import prvky.RozsirujiciPrvek;
 import prvky.Rozvadec;
+import prvky.Schranka;
+import prvky.Truhla;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -178,6 +180,8 @@ public class HerniPlan {
      */
     private void zaregistrujPrvky() {
         pridejPrvek(new Rozvadec(getProstor("strojovna")));
+        pridejPrvek(new Truhla(getProstor("sklad")));
+        pridejPrvek(new Schranka(getProstor("laborator")));
         pridejPrvek(new Eva(getProstor("osetrovna")));
         pridejPrvek(new Marek(getProstor("dilna")));
     }

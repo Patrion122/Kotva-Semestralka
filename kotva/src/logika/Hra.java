@@ -1,17 +1,25 @@
 package logika;
 
+import io.UkladaniHry;
 import prikazy.IPrikaz;
 import prikazy.PrikazDej;
 import prikazy.PrikazJdi;
 import prikazy.PrikazKonec;
 import prikazy.PrikazMluv;
+import prikazy.PrikazNacti;
 import prikazy.PrikazNapoveda;
+import prikazy.PrikazOdlet;
+import prikazy.PrikazOtevri;
 import prikazy.PrikazPoloz;
 import prikazy.PrikazPomoc;
+import prikazy.PrikazPouzij;
 import prikazy.PrikazPrecist;
 import prikazy.PrikazProzkoumej;
 import prikazy.PrikazSeber;
+import prikazy.PrikazUloz;
+import prikazy.PrikazZadej;
 
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
@@ -27,14 +35,26 @@ public class Hra {
 
     private final HerniPlan herniPlan;
     private final SeznamPrikazu platnePrikazy;
+    private final UkladaniHry ukladani;
     private boolean konecHry;
 
     /**
-     * Vytvoří novou hru ve výchozím stavu.
+     * Vytvoří novou hru ve výchozím stavu. Ukládá se do {@code save.txt}
+     * ve složce, odkud se hra spouští.
      */
     public Hra() {
+        this(Path.of("save.txt"));
+    }
+
+    /**
+     * Vytvoří novou hru, která ukládá do zadaného souboru (využívají testy).
+     *
+     * @param souborUlozeni cesta k souboru pro {@code uloz} a {@code nacti}
+     */
+    public Hra(Path souborUlozeni) {
         herniPlan = new HerniPlan();
         platnePrikazy = new SeznamPrikazu();
+        ukladani = new UkladaniHry(souborUlozeni);
         zaregistrujPrikazy();
     }
 
@@ -47,11 +67,17 @@ public class Hra {
         platnePrikazy.vlozPrikaz(new PrikazPoloz(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazProzkoumej(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPrecist(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazOtevri(herniPlan, this));
+        platnePrikazy.vlozPrikaz(new PrikazOdlet(herniPlan, this));
         platnePrikazy.vlozPrikaz(new PrikazMluv(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazDej(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazNapoveda(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPomoc());
         platnePrikazy.vlozPrikaz(new PrikazKonec(this));
+        platnePrikazy.vlozPrikaz(new PrikazPouzij(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazZadej(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazUloz(herniPlan, ukladani));
+        platnePrikazy.vlozPrikaz(new PrikazNacti(herniPlan, ukladani));
     }
 
     /**
