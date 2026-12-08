@@ -1,0 +1,44 @@
+package cz.vse.kotva.uiText;
+
+import cz.vse.kotva.logika.Hra;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+/**
+ * Textové rozhraní hry: čte příkazy ze standardního vstupu a vypisuje odpovědi.
+ * Nespadne na chybný vstup ani na konec vstupu (EOF).
+ */
+public class TextoveRozhrani {
+
+    private final Hra hra;
+
+    /**
+     * @param hra hra, kterou rozhraní ovládá
+     */
+    public TextoveRozhrani(Hra hra) {
+        this.hra = hra;
+    }
+
+    /**
+     * Vypíše úvod a pak čte příkazy, dokud hra neskončí nebo neskončí vstup.
+     */
+    public void hraj() {
+        System.out.println(hra.vratUvitani());
+        try (BufferedReader vstup = new BufferedReader(new InputStreamReader(System.in))) {
+            while (!hra.jeKonec()) {
+                System.out.print("> ");
+                System.out.flush();
+                String radek = vstup.readLine();
+                if (radek == null) {
+                    System.out.println();
+                    break;
+                }
+                System.out.println(hra.zpracujPrikaz(radek));
+            }
+        } catch (IOException e) {
+            System.out.println("Vstup nejde přečíst. Hra končí.");
+        }
+    }
+}
