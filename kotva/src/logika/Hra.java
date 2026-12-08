@@ -2,8 +2,10 @@ package logika;
 
 import io.UkladaniHry;
 import prikazy.IPrikaz;
+import prikazy.PrikazDej;
 import prikazy.PrikazJdi;
 import prikazy.PrikazKonec;
+import prikazy.PrikazMluv;
 import prikazy.PrikazNacti;
 import prikazy.PrikazNapoveda;
 import prikazy.PrikazOdlet;
@@ -67,6 +69,8 @@ public class Hra {
         platnePrikazy.vlozPrikaz(new PrikazPrecist(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazOtevri(herniPlan, this));
         platnePrikazy.vlozPrikaz(new PrikazOdlet(herniPlan, this));
+        platnePrikazy.vlozPrikaz(new PrikazMluv(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazDej(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazNapoveda(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPomoc());
         platnePrikazy.vlozPrikaz(new PrikazKonec(this));
