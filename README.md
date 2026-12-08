@@ -1,35 +1,39 @@
 # Kotva
 
-Semestrální týmová textová adventura v Javě (4IT107) zasazená na vesmírnou stanici Kotva.
+Konzolová textová adventura v Javě (Java 21) zasazená na vesmírnou stanici Kotva. Hráč v roli pilota záchranného člunu prozkoumává dvanáct místností stanice, řeší příčinu nouzového volání SOS, komunikuje s posádkou a snaží se bezpečně odletět.
 
-**Verze:** `0.1.0` (týmový prototyp)
+**Verze:** `1.0.0`
 
 ## Členové týmu
 
-| Jméno a příjmení | GitHub účet | Podíl na prototypu |
-| --- | --- | --- |
-| Patrik Plaňanský | `Patrion122` | Maven základ, kostra hry, mapa stanice, `jdi`, `pomoc`, `konec`, `HraTest` |
-| Kryštof Kubový | `krystofkubovy` | `Vec`, `Batoh`, `seber`, `poloz`, `prozkoumej`, `BatohTest`, dokumentace konfliktu |
-| Tomáš Kotrlík | `gery5000` | `otevri`, `odlet`, výhra a prohra, `OtevriAOdletTest`, vyřešení Git konfliktu |
-| Marek Kučera | `mcre911` | `Postava`, `mluv` (Marek), testy postavy a průchodu |
+| Jméno a příjmení | xname | GitHub účet | Příkazy | Rozšiřující prvky |
+| --- | --- | --- | --- | --- |
+| Patrik Plaňanský | `plap04` | `Patrion122` | `prozkoumej`, `precist` | rozvaděč (`Rozvadec`) |
+| Kryštof Kubový | `kubk25` | `krystofkubovy` | `pouzij`, `zadej` *(+ `uloz`, `nacti`)* | — |
+| Tomáš Kotrlík | `kott14` | `gery5000` | `otevri`, `odlet` | truhla (`Truhla`), schránka (`Schranka`) |
+| Marek Kučera | `kucm35` | `mcre911` | `mluv`, `dej` | Eva (`Eva`), Marek (`Marek`) |
 
 ## Struktura repozitáře
 
-- `gamedesign/` – Game Design Document (`GDD.md`) a mapa stanice (`mapa.png`, `mapa.svg`)
-- `kotva prototyp/` – Maven projekt s hratelným prototypem a JUnit 5 testy
-- `dokumentace/` – dokumentace týmové spolupráce a vyřešeného Git konfliktu
+- `kotva/` – hotová verze hry (Maven projekt, zdrojové kódy v `src/`, JUnit 5 testy v `test/`)
+- `gamedesign/` – herní návrh (`GDD.md`) a mapa stanice (`mapa.png`, `mapa.svg`)
+- `kotva prototyp/` – starší školní prototyp (původní nástřel, hotová hra je v `kotva/`)
 
-## Sestavení, testy a spuštění prototypu
+## Sestavení, testy a spuštění
 
-Ve složce `kotva prototyp/`:
+Všechny příkazy spouštěj ve složce `kotva/`:
 
 ```bash
-# Spuštění unit testů (JUnit 5)
+# Spuštění JUnit 5 testů
 mvn test
 
-# Sestavení spustitelného .jar archivu
+# Sestavení spustitelného archivu target/kotva.jar
 mvn package
 
 # Spuštění hry
 java -jar target/kotva.jar
 ```
+
+## Uložení hry
+
+Příkaz `uloz` zapíše rozehranou hru do souboru `save.txt` ve složce, odkud se hra spouští (při dalším uložení jej přepíše). Příkaz `nacti` tento soubor ověří a obnoví uložený stav hry.

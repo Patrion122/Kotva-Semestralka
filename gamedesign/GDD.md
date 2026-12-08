@@ -961,8 +961,8 @@ Každý člen má dva nové příkazy. Každý příkaz a každý rozšiřujíc�
 | Jméno a příjmení | Uživatelské jméno (xname) | Navržené příkazy | Navržené rozšiřující prvky | Další podíl na návrhu |
 | --- | --- | --- | --- | --- |
 | Patrik Plaňanský | plap04 | prozkoumej, precist | rozvaděč | mapa, texty místností a věcí |
-| Kryštof Kubový | *(doplnit)* | pouzij, zadej | — *(implementuje `uloz` a `nacti`)* | proud, karta, čidlo, svorka |
-| Tomáš Kotrlík | *(doplnit)* | otevri, odlet | truhla, schránka | výhra a obě prohry |
-| Marek Kučera | *(doplnit)* | mluv, dej | Eva, Marek | dialogy |
+| Kryštof Kubový | kubk25 | pouzij, zadej | — *(implementuje `uloz` a `nacti`)* | proud, karta, čidlo, svorka |
+| Tomáš Kotrlík | kott14 | otevri, odlet | truhla, schránka | výhra a obě prohry |
+| Marek Kučera | kucm35 | mluv, dej | Eva, Marek | dialogy |
 
 Základ `jdi`, `seber`, `poloz`, `konec`, `pomoc` a `napoveda` není přiřazený jednomu člověku. `uloz` a `nacti` navrhuje ten, kdo má `pouzij` a `zadej`, protože ukládají proud a kód svorky spolu s ostatním stavem.
