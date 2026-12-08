@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>cz.vse.kotva</groupId>
-    <artifactId>kotva</artifactId>
+    <artifactId>kotva-hra</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
