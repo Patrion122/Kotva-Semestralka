@@ -1,8 +1,10 @@
 package logika;
 
 import prikazy.IPrikaz;
+import prikazy.PrikazDej;
 import prikazy.PrikazJdi;
 import prikazy.PrikazKonec;
+import prikazy.PrikazMluv;
 import prikazy.PrikazNapoveda;
 import prikazy.PrikazPoloz;
 import prikazy.PrikazPomoc;
@@ -45,6 +47,8 @@ public class Hra {
         platnePrikazy.vlozPrikaz(new PrikazPoloz(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazProzkoumej(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPrecist(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazMluv(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazDej(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazNapoveda(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPomoc());
         platnePrikazy.vlozPrikaz(new PrikazKonec(this));
