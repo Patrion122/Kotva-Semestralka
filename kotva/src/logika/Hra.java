@@ -4,6 +4,8 @@ import prikazy.IPrikaz;
 import prikazy.PrikazJdi;
 import prikazy.PrikazKonec;
 import prikazy.PrikazNapoveda;
+import prikazy.PrikazOdlet;
+import prikazy.PrikazOtevri;
 import prikazy.PrikazPoloz;
 import prikazy.PrikazPomoc;
 import prikazy.PrikazPrecist;
@@ -45,6 +47,8 @@ public class Hra {
         platnePrikazy.vlozPrikaz(new PrikazPoloz(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazProzkoumej(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPrecist(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazOtevri(herniPlan, this));
+        platnePrikazy.vlozPrikaz(new PrikazOdlet(herniPlan, this));
         platnePrikazy.vlozPrikaz(new PrikazNapoveda(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPomoc());
         platnePrikazy.vlozPrikaz(new PrikazKonec(this));
