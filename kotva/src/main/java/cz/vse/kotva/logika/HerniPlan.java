@@ -1,6 +1,7 @@
 package cz.vse.kotva.logika;
 
 import cz.vse.kotva.prvky.RozsirujiciPrvek;
+import cz.vse.kotva.prvky.Rozvadec;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -174,8 +175,7 @@ public class HerniPlan {
      * Zaregistruje rozšiřující prvky do jejich prostorů. Každý prvek má jeden řádek.
      */
     private void zaregistrujPrvky() {
-        // Rozšiřující prvky se přidávají sem, jeden řádek na prvek:
-        // pridejPrvek(new Nazev(getProstor("prostor")));
+        pridejPrvek(new Rozvadec(getProstor("strojovna")));
     }
 
     private void pridejPrvek(RozsirujiciPrvek prvek) {
