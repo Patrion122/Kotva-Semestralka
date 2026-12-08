@@ -6,6 +6,8 @@ import cz.vse.kotva.prikazy.PrikazKonec;
 import cz.vse.kotva.prikazy.PrikazNapoveda;
 import cz.vse.kotva.prikazy.PrikazPoloz;
 import cz.vse.kotva.prikazy.PrikazPomoc;
+import cz.vse.kotva.prikazy.PrikazPrecist;
+import cz.vse.kotva.prikazy.PrikazProzkoumej;
 import cz.vse.kotva.prikazy.PrikazSeber;
 
 import java.util.Arrays;
@@ -41,6 +43,8 @@ public class Hra {
         platnePrikazy.vlozPrikaz(new PrikazJdi(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazSeber(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPoloz(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazProzkoumej(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazPrecist(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazNapoveda(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPomoc());
         platnePrikazy.vlozPrikaz(new PrikazKonec(this));
