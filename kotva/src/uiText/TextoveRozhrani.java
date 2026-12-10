@@ -12,6 +12,19 @@ import java.io.InputStreamReader;
  */
 public class TextoveRozhrani {
 
+    /** Úvodní ASCII banner vypsaný při spuštění hry. */
+    public static final String BANNER = """
+            =======================================================
+                     _  __   ___   _____  __     __   _
+                    | |/ /  / _ \\ |_   _| \\ \\   / /  / \\
+                    | ' /  | | | |  | |    \\ \\ / /  / _ \\
+                    | . \\  | |_| |  | |     \\ V /  / ___ \\
+                    |_|\\_\\  \\___/   |_|      \\_/  /_/   \\_\\
+
+                            VESMÍRNÁ STANICE KOTVA
+            =======================================================
+            """;
+
     private final Hra hra;
 
     /**
@@ -22,9 +35,10 @@ public class TextoveRozhrani {
     }
 
     /**
-     * Vypíše úvod a pak čte příkazy, dokud hra neskončí nebo neskončí vstup.
+     * Vypíše banner a úvod a pak čte příkazy, dokud hra neskončí nebo neskončí vstup.
      */
     public void hraj() {
+        System.out.println(BANNER);
         System.out.println(hra.vratUvitani());
         try (BufferedReader vstup = new BufferedReader(new InputStreamReader(System.in))) {
             while (!hra.jeKonec()) {
