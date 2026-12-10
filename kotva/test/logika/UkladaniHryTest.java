@@ -93,7 +93,7 @@ class UkladaniHryTest {
     // ------------------------------------------------------------------ uloz + nacti
 
     @Test
-    void ulozeniANacteniZachovaStav() {
+    void ulozeniANacteniZachovaStav() throws IOException {
         // rozehraná hra: proud jde, truhla otevřená, karta a nářadí v batohu
         plan.getProstor("dok").odeberVec("karta");
         plan.getBatoh().pridej(plan.getVec("karta"));
@@ -108,6 +108,7 @@ class UkladaniHryTest {
         plan.setProud(true);
         plan.setAktualniProstor(plan.getProstor("velin"));
         assertEquals("Hra uložena do save.txt.", hra.zpracujPrikaz("uloz"));
+        List<String> ulozeno = radkySouboru();
 
         Hra nova = new Hra(soubor);
         HerniPlan novyPlan = nova.getHerniPlan();
@@ -129,8 +130,8 @@ class UkladaniHryTest {
         assertFalse(novyPlan.isLaboratorOtevrena());
 
         // znovu uložená načtená hra dá stejný soubor
-        UkladaniHry ukladani = new UkladaniHry(soubor);
-        assertEquals(ukladani.vytvorRadky(plan), ukladani.vytvorRadky(novyPlan));
+        nova.zpracujPrikaz("uloz");
+        assertEquals(ulozeno, radkySouboru());
     }
 
     @Test
@@ -220,15 +221,16 @@ class UkladaniHryTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("poskozeneSoubory")
     void poskozenySouborHruNezmeni(String popis, String obsah, String duvod) throws IOException {
-        // kontrola nahlásí ten správný důvod
-        PoskozenaHraException chyba = assertThrows(PoskozenaHraException.class,
-                () -> new UkladaniHry(soubor).zkontroluj(List.of(obsah.split("\n")), plan));
-        assertTrue(chyba.getMessage().contains(duvod), "čekal jsem '" + duvod + "', ale je: " + chyba.getMessage());
-
-        // rozehraná hra se po nacti nezmění ani částečně
         hra.zpracujPrikaz("jdi dok");
         hra.zpracujPrikaz("seber karta");
         zapis(obsah);
+
+        // kontrola nahlásí ten správný důvod
+        PoskozenaHraException chyba = assertThrows(PoskozenaHraException.class,
+                () -> new UkladaniHry(soubor).nacti(plan));
+        assertTrue(chyba.getMessage().contains(duvod), "čekal jsem '" + duvod + "', ale je: " + chyba.getMessage());
+
+        // rozehraná hra se po nacti nezmění ani částečně
         assertEquals(POSKOZENA, hra.zpracujPrikaz("nacti"));
         assertEquals("dok", plan.getAktualniProstor().getNazev());
         assertEquals("Neseš: karta.\nObsazeno: 1/3.", plan.getBatoh().vypis());
