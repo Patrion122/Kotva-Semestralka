@@ -2,6 +2,7 @@ package logika;
 
 import io.UkladaniHry;
 import prikazy.IPrikaz;
+import prikazy.PrikazCesta;
 import prikazy.PrikazDej;
 import prikazy.PrikazJdi;
 import prikazy.PrikazKonec;
@@ -63,6 +64,7 @@ public class Hra {
      */
     private void zaregistrujPrikazy() {
         platnePrikazy.vlozPrikaz(new PrikazJdi(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazCesta(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazSeber(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPoloz(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazProzkoumej(herniPlan));

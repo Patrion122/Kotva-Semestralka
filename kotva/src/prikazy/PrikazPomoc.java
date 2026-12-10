@@ -8,7 +8,7 @@ public class PrikazPomoc implements IPrikaz {
 
     /** Přesný text podle GDD; pořadí nezávisí na pořadí registrace příkazů. */
     private static final String TEXT =
-            "Příkazy: jdi, seber, poloz, prozkoumej, precist, pouzij, otevri, mluv, dej, zadej, odlet, "
+            "Příkazy: jdi, cesta, seber, poloz, prozkoumej, precist, pouzij, otevri, mluv, dej, zadej, odlet, "
                     + "napoveda, pomoc, uloz, nacti, konec.\n"
                     + "Příkazy se píšou bez diakritiky. Na velikosti písmen nezáleží.";
 

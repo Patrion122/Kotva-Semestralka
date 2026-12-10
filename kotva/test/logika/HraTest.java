@@ -67,7 +67,7 @@ class HraTest {
 
     @Test
     void pomoc() {
-        assertEquals("Příkazy: jdi, seber, poloz, prozkoumej, precist, pouzij, otevri, mluv, dej, zadej, odlet, "
+        assertEquals("Příkazy: jdi, cesta, seber, poloz, prozkoumej, precist, pouzij, otevri, mluv, dej, zadej, odlet, "
                 + "napoveda, pomoc, uloz, nacti, konec.\n"
                 + "Příkazy se píšou bez diakritiky. Na velikosti písmen nezáleží.", hra.zpracujPrikaz("pomoc"));
     }
