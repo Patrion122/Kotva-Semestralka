@@ -11,305 +11,218 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
- * Ukládá rozehranou hru do textového souboru a načítá ji zpět.
- * <p>
- * Formát a všechna pravidla jsou v GDD v sekci {@code uloz a nacti}. Ukládá se jen
- * proměnlivý stav: místo, batoh, věci na zemi a stav zámků a událostí.
- * Při načítání se nejdřív celý soubor zkontroluje do pomocného objektu
- * {@link UlozenyStav} a teprve když je všechno v pořádku, přepíše se stav hry.
- * Poškozený soubor tak rozehranou hru nezmění ani částečně.
+ * Ukládá hru do souboru a načítá ji zpět.
+ * Při načítání se soubor nejdřív celý zkontroluje podle pravidel z GDD
+ * a teprve potom se přepíše hra, takže poškozený soubor hru nezmění.
  */
 public class UkladaniHry {
 
-    /** Řádky, které musí být v souboru každý právě jednou. */
-    private static final List<String> POVINNE_KLICE = List.of(
-            "misto", "inventar", "klic", "pojistka", "zasuvka", "denik", "proud",
-            "truhla", "laborator", "kryt", "zaznam", "svorka");
+    private static final Map<String, List<String>> POVOLENE = Map.of(
+            "klic", List.of("neni", "zeme", "inventar", "spotrebovan"),
+            "pojistka", List.of("neni", "zeme", "inventar", "spotrebovan"),
+            "zaznam", List.of("neni", "zeme", "inventar", "marek"),
+            "zasuvka", List.of("zavrena", "otevrena"),
+            "denik", List.of("neprecten", "precten"),
+            "proud", List.of("ne", "ano"),
+            "truhla", List.of("zavrena", "otevrena"),
+            "laborator", List.of("zavrena", "otevrena"),
+            "kryt", List.of("nahore", "dole"),
+            "svorka", List.of("drzi", "volna"));
 
     private final Path soubor;
 
+    // co se přečetlo ze souboru
+    private final Map<String, String> hodnoty = new HashMap<>();          // proud -> ano
+    private final Map<String, List<String>> zem = new LinkedHashMap<>();  // sklenik -> [rukavice, hadr]
+    private final List<String> inventar = new ArrayList<>();
+
     /**
-     * @param soubor cesta k souboru s uloženou hrou (ve hře {@code save.txt})
+     * @param soubor cesta k souboru s uloženou hrou
      */
     public UkladaniHry(Path soubor) {
         this.soubor = soubor;
     }
 
     /**
-     * @return cesta k souboru s uloženou hrou
-     */
-    public Path getSoubor() {
-        return soubor;
-    }
-
-    // ------------------------------------------------------------------ uložení
-
-    /**
-     * Zapíše stav hry do souboru v UTF-8. Starý soubor přepíše.
+     * Zapíše stav hry do souboru a starý soubor přepíše.
      *
      * @param plan herní plán s aktuálním stavem
      * @throws IOException když soubor nejde zapsat
      */
     public void uloz(HerniPlan plan) throws IOException {
-        Files.write(soubor, vytvorRadky(plan), StandardCharsets.UTF_8);
-    }
-
-    /**
-     * Převede stav hry na řádky souboru.
-     *
-     * @param plan herní plán s aktuálním stavem
-     * @return řádky ve formátu z GDD
-     */
-    public List<String> vytvorRadky(HerniPlan plan) {
         List<String> radky = new ArrayList<>();
         radky.add("misto " + plan.getAktualniProstor().getNazev());
         List<Vec> batoh = plan.getBatoh().getVeci();
-        radky.add("inventar " + (batoh.isEmpty() ? "prazdny" : spojNazvy(batoh)));
-        // řádek zem jen pro prostory, kde něco leží
-        plan.getProstory().stream()
-                .filter(prostor -> !prostor.getVeciNaZemi().isEmpty())
-                .map(prostor -> "zem " + prostor.getNazev() + ":" + spojNazvy(prostor.getVeciNaZemi()))
-                .forEach(radky::add);
-        radky.add("klic " + nazevStavu(plan.getKlicStav()));
-        radky.add("pojistka " + nazevStavu(plan.getPojistkaStav()));
+        radky.add("inventar " + (batoh.isEmpty() ? "prazdny" : spoj(batoh)));
+        for (Prostor prostor : plan.getProstory()) {
+            if (!prostor.getVeciNaZemi().isEmpty()) {
+                radky.add("zem " + prostor.getNazev() + ":" + spoj(prostor.getVeciNaZemi()));
+            }
+        }
+        radky.add("klic " + plan.getKlicStav().name().toLowerCase(Locale.ROOT));
+        radky.add("pojistka " + plan.getPojistkaStav().name().toLowerCase(Locale.ROOT));
         radky.add("zasuvka " + (plan.isZasuvkaOtevrena() ? "otevrena" : "zavrena"));
         radky.add("denik " + (plan.isDenikPrecten() ? "precten" : "neprecten"));
         radky.add("proud " + (plan.isProud() ? "ano" : "ne"));
         radky.add("truhla " + (plan.isTruhlaOtevrena() ? "otevrena" : "zavrena"));
         radky.add("laborator " + (plan.isLaboratorOtevrena() ? "otevrena" : "zavrena"));
         radky.add("kryt " + (plan.isKrytDole() ? "dole" : "nahore"));
-        radky.add("zaznam " + nazevStavu(plan.getZaznamStav()));
+        radky.add("zaznam " + plan.getZaznamStav().name().toLowerCase(Locale.ROOT));
         radky.add("svorka " + (plan.isSvorkaVolna() ? "volna" : "drzi"));
-        return radky;
+        Files.write(soubor, radky, StandardCharsets.UTF_8);
     }
-
-    private static String spojNazvy(List<Vec> veci) {
-        return veci.stream()
-                .map(Vec::getNazev)
-                .collect(Collectors.joining(","));
-    }
-
-    private static String nazevStavu(StavVeci stav) {
-        return stav.name().toLowerCase(Locale.ROOT);
-    }
-
-    // ------------------------------------------------------------------ načtení
 
     /**
-     * Načte soubor, zkontroluje ho a teprve potom přepíše stav hry.
+     * Přečte soubor, zkontroluje ho a teprve potom přepíše stav hry.
      *
-     * @param plan herní plán, do kterého se uložený stav nahraje
+     * @param plan herní plán, do kterého se uložená hra nahraje
      * @throws java.nio.file.NoSuchFileException když soubor neexistuje
-     * @throws IOException když soubor nejde přečíst
-     * @throws PoskozenaHraException když soubor porušuje formát nebo pravidla z GDD
+     * @throws IOException                       když soubor nejde přečíst
+     * @throws PoskozenaHraException             když soubor porušuje pravidla z GDD
      */
     public void nacti(HerniPlan plan) throws IOException, PoskozenaHraException {
-        List<String> radky = Files.readAllLines(soubor, StandardCharsets.UTF_8);
-        UlozenyStav stav = zkontroluj(radky, plan);
-        stav.prepisDo(plan);
-    }
-
-    /**
-     * Zkontroluje řádky uložené hry a převede je na pomocný objekt.
-     * Herní plán se tu jen čte (kvůli názvům prostorů a věcí), nic se nemění.
-     *
-     * @param radky řádky souboru
-     * @param plan  herní plán pro kontrolu názvů
-     * @return zkontrolovaný uložený stav
-     * @throws PoskozenaHraException když řádky porušují formát nebo pravidla z GDD
-     */
-    public UlozenyStav zkontroluj(List<String> radky, HerniPlan plan) throws PoskozenaHraException {
-        Map<String, String> hodnoty = new HashMap<>();
-        Map<String, List<String>> zem = new LinkedHashMap<>();
-        rozdelRadky(radky, plan, hodnoty, zem);
-
-        UlozenyStav s = new UlozenyStav();
-
-        // hodnoty jednotlivých klíčů
-        s.misto = hodnoty.get("misto");
-        over(plan.getProstor(s.misto) != null, "neznámé místo " + s.misto);
-        s.inventar = hodnoty.get("inventar").equals("prazdny")
-                ? List.of()
-                : rozdelVeci(hodnoty.get("inventar"), plan);
-        s.zem = zem;
-        s.klic = stavVeci(hodnoty, "klic", "neni", "zeme", "inventar", "spotrebovan");
-        s.pojistka = stavVeci(hodnoty, "pojistka", "neni", "zeme", "inventar", "spotrebovan");
-        s.zaznam = stavVeci(hodnoty, "zaznam", "neni", "zeme", "inventar", "marek");
-        s.zasuvka = anoNe(hodnoty, "zasuvka", "otevrena", "zavrena");
-        s.denik = anoNe(hodnoty, "denik", "precten", "neprecten");
-        s.proud = anoNe(hodnoty, "proud", "ano", "ne");
-        s.truhla = anoNe(hodnoty, "truhla", "otevrena", "zavrena");
-        s.laborator = anoNe(hodnoty, "laborator", "otevrena", "zavrena");
-        s.krytDole = anoNe(hodnoty, "kryt", "dole", "nahore");
-        s.svorka = anoNe(hodnoty, "svorka", "volna", "drzi");
-
-        zkontrolujVeci(s);
-        zkontrolujPostup(s);
-        return s;
-    }
-
-    // rozdělí řádky na povinné klíče a řádky zem; hlídá neznámé a zdvojené řádky
-    private void rozdelRadky(List<String> radky, HerniPlan plan, Map<String, String> hodnoty,
-                             Map<String, List<String>> zem) throws PoskozenaHraException {
-        for (int i = 0; i < radky.size(); i++) {
-            String radek = radky.get(i);
-            if (i == 0 && radek.startsWith("﻿")) {
-                // Poznámkový blok může na začátek souboru přidat BOM
-                radek = radek.substring(1);
-            }
-            if (radek.isBlank()) {
-                continue;
-            }
-            int mezera = radek.indexOf(' ');
-            over(mezera > 0, "řádek bez hodnoty: " + radek);
-            String klic = radek.substring(0, mezera);
-            String hodnota = radek.substring(mezera + 1);
-
-            if (klic.equals("zem")) {
-                int dvojtecka = hodnota.indexOf(':');
-                over(dvojtecka > 0, "řádek zem bez prostoru: " + radek);
-                String prostor = hodnota.substring(0, dvojtecka);
-                over(plan.getProstor(prostor) != null, "neznámý prostor " + prostor);
-                over(!zem.containsKey(prostor), "prostor " + prostor + " má víc řádků zem");
-                zem.put(prostor, rozdelVeci(hodnota.substring(dvojtecka + 1), plan));
-            } else if (POVINNE_KLICE.contains(klic)) {
-                over(!hodnoty.containsKey(klic), "zdvojený řádek " + klic);
-                hodnoty.put(klic, hodnota);
-            } else {
-                throw new PoskozenaHraException("neznámý řádek: " + radek);
+        hodnoty.clear();
+        zem.clear();
+        inventar.clear();
+        for (String radek : Files.readAllLines(soubor, StandardCharsets.UTF_8)) {
+            radek = radek.replace("﻿", ""); // BOM z Poznámkového bloku
+            if (!radek.isBlank()) {
+                prectiRadek(radek, plan);
             }
         }
-        over(hodnoty.keySet().containsAll(POVINNE_KLICE), "chybí povinný řádek");
+        zkontrolujHodnoty(plan);
+        zkontrolujVeci();
+        zkontrolujPostup();
+        prepisHru(plan); // sem se dojde, jen když všechny kontroly prošly
     }
 
-    // seznam věcí oddělených čárkou; každá musí být přenosná věc z katalogu
-    private List<String> rozdelVeci(String seznam, HerniPlan plan) throws PoskozenaHraException {
-        List<String> veci = Arrays.asList(seznam.split(",", -1));
+    private void prectiRadek(String radek, HerniPlan plan) throws PoskozenaHraException {
+        String[] casti = radek.split(" ", 2);
+        over(casti.length == 2, "řádek bez hodnoty: " + radek);
+        String klic = casti[0];
+        String hodnota = casti[1];
+
+        if (klic.equals("zem")) {
+            String[] mistoAVeci = hodnota.split(":", 2);
+            String prostor = mistoAVeci[0];
+            over(mistoAVeci.length == 2, "řádek zem bez místnosti: " + radek);
+            over(plan.getProstor(prostor) != null, "neznámý prostor " + prostor);
+            over(!zem.containsKey(prostor), "prostor " + prostor + " má víc řádků zem");
+            zem.put(prostor, rozdelVeci(mistoAVeci[1], plan));
+        } else if (klic.equals("misto") || klic.equals("inventar") || POVOLENE.containsKey(klic)) {
+            over(!hodnoty.containsKey(klic), "zdvojený řádek " + klic);
+            hodnoty.put(klic, hodnota);
+        } else {
+            throw new PoskozenaHraException("neznámý řádek: " + radek);
+        }
+    }
+
+    private void zkontrolujHodnoty(HerniPlan plan) throws PoskozenaHraException {
+        over(hodnoty.containsKey("misto") && hodnoty.containsKey("inventar")
+                && hodnoty.keySet().containsAll(POVOLENE.keySet()), "chybí povinný řádek");
+        over(plan.getProstor(hodnoty.get("misto")) != null, "neznámé místo " + hodnoty.get("misto"));
+        if (!je("inventar", "prazdny")) {
+            inventar.addAll(rozdelVeci(hodnoty.get("inventar"), plan));
+        }
+        for (String klic : POVOLENE.keySet()) {
+            over(POVOLENE.get(klic).contains(hodnoty.get(klic)), "neplatná hodnota " + klic + " " + hodnoty.get(klic));
+        }
+    }
+
+    private void zkontrolujVeci() throws PoskozenaHraException {
+        List<String> vsechny = new ArrayList<>(inventar);
+        zem.values().forEach(vsechny::addAll);
+
+        over(inventar.size() <= Batoh.KAPACITA, "v batohu je víc než " + Batoh.KAPACITA + " věci");
+        over(new HashSet<>(vsechny).size() == vsechny.size(), "některá věc je uložená vícekrát");
+        for (String vec : List.of("karta", "rukavice", "hadr")) {
+            over(vsechny.contains(vec), vec + " chybí");
+        }
+        over(vsechny.contains("naradi") == je("truhla", "otevrena"), "nářadí neodpovídá truhle");
+
+        for (String vec : List.of("klic", "pojistka", "zaznam")) {
+            boolean vBatohu = inventar.contains(vec);
+            boolean naZemi = vsechny.contains(vec) && !vBatohu;
+            over(vBatohu == je(vec, "inventar"), vec + " neodpovídá batohu");
+            over(naZemi == je(vec, "zeme"), vec + " neodpovídá zemi");
+        }
+    }
+
+    private void zkontrolujPostup() throws PoskozenaHraException {
+        over(je("zasuvka", "otevrena") == je("klic", "spotrebovan"), "zásuvka neodpovídá klíči");
+        over(je("proud", "ano") == je("pojistka", "spotrebovan"), "proud neodpovídá pojistce");
+        over(je("kryt", "dole") != je("zaznam", "neni"), "kryt neodpovídá záznamu");
+
+        vyzaduje(je("denik", "precten"), je("zasuvka", "otevrena"), "deník přečtený bez otevřené zásuvky");
+        vyzaduje(je("truhla", "otevrena"), je("denik", "precten"), "truhla otevřená bez přečteného deníku");
+        vyzaduje(je("laborator", "otevrena"), je("proud", "ano"), "laboratoř otevřená bez proudu");
+        vyzaduje(je("kryt", "dole"), je("laborator", "otevrena") && je("truhla", "otevrena"),
+                "kryt dole bez laboratoře a truhly");
+        vyzaduje(je("svorka", "volna"), je("zaznam", "marek") && je("proud", "ano"),
+                "svorka volná bez Marka a proudu");
+        vyzaduje(je("misto", "laborator"), je("laborator", "otevrena"), "hráč stojí v zavřené laboratoři");
+        vyzaduje(je("misto", "komora"), je("proud", "ano"), "hráč stojí v komoře bez proudu");
+    }
+
+    private void prepisHru(HerniPlan plan) {
+        plan.getBatoh().vyprazdni();
+        plan.getProstory().forEach(Prostor::vyprazdniZem);
+        zem.forEach((prostor, veci) ->
+                veci.forEach(vec -> plan.getProstor(prostor).polozVec(plan.getVec(vec))));
+        inventar.forEach(vec -> plan.getBatoh().pridej(plan.getVec(vec)));
+
+        plan.setKlicStav(stav("klic"));
+        plan.setPojistkaStav(stav("pojistka"));
+        plan.setZaznamStav(stav("zaznam"));
+        plan.setZasuvkaOtevrena(je("zasuvka", "otevrena"));
+        plan.setDenikPrecten(je("denik", "precten"));
+        plan.setProud(je("proud", "ano"));
+        plan.setTruhlaOtevrena(je("truhla", "otevrena"));
+        plan.setLaboratorOtevrena(je("laborator", "otevrena"));
+        plan.setKrytDole(je("kryt", "dole"));
+        plan.setSvorkaVolna(je("svorka", "volna"));
+        plan.setVyhra(false);
+        plan.setProhra(false);
+        plan.setAktualniProstor(plan.getProstor(hodnoty.get("misto")));
+    }
+
+    private static String spoj(List<Vec> veci) {
+        return veci.stream().map(Vec::getNazev).collect(Collectors.joining(","));
+    }
+
+    private static List<String> rozdelVeci(String seznam, HerniPlan plan) throws PoskozenaHraException {
+        List<String> veci = List.of(seznam.split(",", -1));
         for (String vec : veci) {
             over(plan.getVec(vec) != null, "neznámá věc '" + vec + "'");
         }
         return veci;
     }
 
-    // kde jsou věci: batoh, zem, žádná věc dvakrát, karta/rukavice/hadr/nářadí/klíč/pojistka/záznam
-    private void zkontrolujVeci(UlozenyStav s) throws PoskozenaHraException {
-        over(s.inventar.size() <= Batoh.KAPACITA, "v batohu je víc než " + Batoh.KAPACITA + " věci");
-
-        List<String> naZemi = s.zem.values().stream()
-                .flatMap(List::stream)
-                .collect(Collectors.toList());
-        List<String> vsechny = Stream.concat(s.inventar.stream(), naZemi.stream())
-                .collect(Collectors.toList());
-        over(vsechny.stream().distinct().count() == vsechny.size(), "některá věc je uložená vícekrát");
-
-        for (String vec : List.of("karta", "rukavice", "hadr")) {
-            over(vsechny.contains(vec), vec + " chybí");
-        }
-        over(vsechny.contains("naradi") == s.truhla, "nářadí neodpovídá truhle");
-
-        overUmisteni("klic", s.klic, s.inventar, naZemi);
-        overUmisteni("pojistka", s.pojistka, s.inventar, naZemi);
-        overUmisteni("zaznam", s.zaznam, s.inventar, naZemi);
+    private boolean je(String klic, String hodnota) {
+        return hodnota.equals(hodnoty.get(klic));
     }
 
-    // INVENTAR = věc je v batohu, ZEME = leží na zemi, jinak není nikde
-    private void overUmisteni(String vec, StavVeci stav, List<String> inventar, List<String> naZemi)
-            throws PoskozenaHraException {
-        over(inventar.contains(vec) == (stav == StavVeci.INVENTAR), vec + " neodpovídá batohu");
-        over(naZemi.contains(vec) == (stav == StavVeci.ZEME), vec + " neodpovídá zemi");
+    private StavVeci stav(String klic) {
+        return StavVeci.valueOf(hodnoty.get(klic).toUpperCase(Locale.ROOT));
     }
 
-    // závislosti postupu hrou a dosažitelnost místa
-    private void zkontrolujPostup(UlozenyStav s) throws PoskozenaHraException {
-        over(s.zasuvka == (s.klic == StavVeci.SPOTREBOVAN), "zásuvka neodpovídá klíči");
-        over(s.proud == (s.pojistka == StavVeci.SPOTREBOVAN), "proud neodpovídá pojistce");
-        over(s.krytDole == (s.zaznam != StavVeci.NENI), "kryt neodpovídá záznamu");
-        over(!s.denik || s.zasuvka, "deník přečtený bez otevřené zásuvky");
-        over(!s.truhla || s.denik, "truhla otevřená bez přečteného deníku");
-        over(!s.laborator || s.proud, "laboratoř otevřená bez proudu");
-        over(!s.krytDole || (s.laborator && s.truhla), "kryt dole bez laboratoře a truhly");
-        over(!s.svorka || (s.zaznam == StavVeci.MAREK && s.proud), "svorka volná bez Marka a proudu");
-        over(!(s.misto.equals("laborator") && !s.laborator), "hráč stojí v zavřené laboratoři");
-        over(!(s.misto.equals("komora") && !s.proud), "hráč stojí v komoře bez proudu");
-    }
-
-    private static StavVeci stavVeci(Map<String, String> hodnoty, String klic, String... povolene)
-            throws PoskozenaHraException {
-        String hodnota = hodnoty.get(klic);
-        over(Arrays.asList(povolene).contains(hodnota), "neplatná hodnota " + klic + " " + hodnota);
-        return StavVeci.valueOf(hodnota.toUpperCase(Locale.ROOT));
-    }
-
-    private static boolean anoNe(Map<String, String> hodnoty, String klic, String ano, String ne)
-            throws PoskozenaHraException {
-        String hodnota = hodnoty.get(klic);
-        over(hodnota.equals(ano) || hodnota.equals(ne), "neplatná hodnota " + klic + " " + hodnota);
-        return hodnota.equals(ano);
+    // když platí "co", musí platit i "podminka"
+    private static void vyzaduje(boolean co, boolean podminka, String duvod) throws PoskozenaHraException {
+        over(!co || podminka, duvod);
     }
 
     private static void over(boolean podminka, String duvod) throws PoskozenaHraException {
         if (!podminka) {
             throw new PoskozenaHraException(duvod);
-        }
-    }
-
-    /**
-     * Pomocný objekt se zkontrolovaným obsahem uložené hry.
-     * Vzniká jen z platného souboru, takže {@link #prepisDo(HerniPlan)} už nemůže selhat.
-     */
-    public static class UlozenyStav {
-        private String misto;
-        private List<String> inventar;
-        private Map<String, List<String>> zem;
-        private StavVeci klic;
-        private StavVeci pojistka;
-        private StavVeci zaznam;
-        private boolean zasuvka;
-        private boolean denik;
-        private boolean proud;
-        private boolean truhla;
-        private boolean laborator;
-        private boolean krytDole;
-        private boolean svorka;
-
-        private UlozenyStav() {
-        }
-
-        /**
-         * Přepíše stav herního plánu podle uložené hry.
-         *
-         * @param plan herní plán, který se přepíše
-         */
-        public void prepisDo(HerniPlan plan) {
-            plan.getBatoh().vyprazdni();
-            plan.getProstory().forEach(Prostor::vyprazdniZem);
-            zem.forEach((prostor, veci) ->
-                    veci.forEach(vec -> plan.getProstor(prostor).polozVec(plan.getVec(vec))));
-            inventar.forEach(vec -> plan.getBatoh().pridej(plan.getVec(vec)));
-
-            plan.setKlicStav(klic);
-            plan.setPojistkaStav(pojistka);
-            plan.setZaznamStav(zaznam);
-            plan.setZasuvkaOtevrena(zasuvka);
-            plan.setDenikPrecten(denik);
-            plan.setProud(proud);
-            plan.setTruhlaOtevrena(truhla);
-            plan.setLaboratorOtevrena(laborator);
-            plan.setKrytDole(krytDole);
-            plan.setSvorkaVolna(svorka);
-            plan.setVyhra(false);
-            plan.setProhra(false);
-            plan.setAktualniProstor(plan.getProstor(misto));
         }
     }
 }
