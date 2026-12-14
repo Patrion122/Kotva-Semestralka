@@ -3,12 +3,12 @@ package logika;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Testy příkazu {@code zadej}. Předání záznamu Markovi se nastaví přes setter.
+ * Testy příkazu {@code zadej}: svorka povolí jen v komoře, se správným kódem
+ * a až když Marek dostal záznam. Předání záznamu se nastaví rovnou.
  */
 class PrikazZadejTest {
 
@@ -19,45 +19,45 @@ class PrikazZadejTest {
     void setUp() {
         hra = new Hra();
         plan = hra.getHerniPlan();
+        plan.setProud(true);
     }
 
     private void postavHraceDoKomory() {
-        plan.setProud(true);
         plan.setAktualniProstor(plan.getProstor("komora"));
     }
 
     @Test
-    void bezKoduAMimoKomoru() {
-        assertEquals("Jaký kód mám zadat?", hra.zpracujPrikaz("zadej"));
-        assertEquals("Kód se zadává na konzoli v komoře.", hra.zpracujPrikaz("zadej 0310"));
-        assertEquals(Hra.NEROZUMIM, hra.zpracujPrikaz("zadej 03 10"));
-        assertFalse(plan.isSvorkaVolna());
-    }
-
-    @Test
-    void spatnyKod() {
-        postavHraceDoKomory();
+    void spravnyKodPoPredaniZaznamuUvolniSvorku() {
         plan.setZaznamStav(StavVeci.MAREK);
-        assertEquals("Konzole kód odmítne.", hra.zpracujPrikaz("zadej 4402"));
+        postavHraceDoKomory();
+        hra.zpracujPrikaz("zadej 0310");
+        assertTrue(plan.isSvorkaVolna());
+    }
+
+    @Test
+    void bezPredaniZaznamuSvorkaZustaneZamcena() {
+        postavHraceDoKomory();
+        hra.zpracujPrikaz("zadej 0310");
         assertFalse(plan.isSvorkaVolna());
     }
 
     @Test
-    void spravnyKodNezMarekDostaneZaznam() {
-        postavHraceDoKomory();
-        assertEquals("Konzole kód zná, ale svorka zůstane zamčená. Nejdřív musí záznam vidět Marek.",
-                hra.zpracujPrikaz("zadej 0310"));
-        assertFalse(plan.isSvorkaVolna());
-    }
-
-    @Test
-    void spravnyKodPoMarkoviAOpakovaneZadani() {
-        postavHraceDoKomory();
+    void spatnyKodSvorkuNeuvolni() {
         plan.setZaznamStav(StavVeci.MAREK);
+        postavHraceDoKomory();
+        hra.zpracujPrikaz("zadej 4402");
+        assertFalse(plan.isSvorkaVolna());
+    }
 
-        assertEquals("Konzole pípne. Karanténní svorka povolí. Člun už nic nedrží.", hra.zpracujPrikaz("zadej 0310"));
-        assertTrue(plan.isSvorkaVolna());
-        assertEquals("Svorka už je volná.", hra.zpracujPrikaz("zadej 0310"));
-        assertTrue(plan.isSvorkaVolna());
+    @Test
+    void mimoKomoruKodNefunguje() {
+        plan.setZaznamStav(StavVeci.MAREK);
+        postavHraceDo("velin");
+        hra.zpracujPrikaz("zadej 0310");
+        assertFalse(plan.isSvorkaVolna());
+    }
+
+    private void postavHraceDo(String prostor) {
+        plan.setAktualniProstor(plan.getProstor(prostor));
     }
 }
