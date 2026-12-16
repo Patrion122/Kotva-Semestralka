@@ -94,7 +94,7 @@ public class UkladaniHry {
         zem.clear();
         inventar.clear();
         for (String radek : Files.readAllLines(soubor, StandardCharsets.UTF_8)) {
-            radek = radek.replace("﻿", ""); // BOM z Poznámkového bloku
+            radek = radek.replace("﻿", ""); // Předtím se odstraní BOM (neviditelný znak \uFEFF, který přidává Poznámkový blok) a prázdné řádky se přeskočí.
             if (!radek.isBlank()) {
                 prectiRadek(radek, plan);
             }
@@ -106,13 +106,13 @@ public class UkladaniHry {
     }
 
     private void prectiRadek(String radek, HerniPlan plan) throws PoskozenaHraException {
-        String[] casti = radek.split(" ", 2);
+        String[] casti = radek.split(" ", 2); //["proud", "ne"]
         over(casti.length == 2, "řádek bez hodnoty: " + radek);
         String klic = casti[0];
         String hodnota = casti[1];
 
         if (klic.equals("zem")) {
-            String[] mistoAVeci = hodnota.split(":", 2);
+            String[] mistoAVeci = hodnota.split(":", 2); //["zem", "sklenik:rukavice,hadr"]
             String prostor = mistoAVeci[0];
             over(mistoAVeci.length == 2, "řádek zem bez místnosti: " + radek);
             over(plan.getProstor(prostor) != null, "neznámý prostor " + prostor);

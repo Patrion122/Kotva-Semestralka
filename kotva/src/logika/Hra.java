@@ -63,7 +63,7 @@ public class Hra {
      * Zaregistruje všechny příkazy hry. Každý příkaz má jeden řádek.
      */
     private void zaregistrujPrikazy() {
-        platnePrikazy.vlozPrikaz(new PrikazJdi(herniPlan));
+        platnePrikazy.vlozPrikaz(new PrikazJdi(herniPlan)); //konstruktor vytvoří objekt a uloží si do něj odkaz na herniPlan
         platnePrikazy.vlozPrikaz(new PrikazCesta(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazSeber(herniPlan));
         platnePrikazy.vlozPrikaz(new PrikazPoloz(herniPlan));
@@ -102,9 +102,9 @@ public class Hra {
         if (radek == null || radek.isBlank()) {
             return "Napiš nějaký příkaz.";
         }
-        String[] slova = radek.trim().toLowerCase(Locale.ROOT).split("\\s+");
-        Optional<IPrikaz> prikaz = platnePrikazy.vratPrikaz(slova[0]);
-        String[] parametry = Arrays.copyOfRange(slova, 1, slova.length);
+        String[] slova = radek.trim().toLowerCase(Locale.ROOT).split("\\s+"); //   → ["pouzij", "klic", "zasuvka"]
+        Optional<IPrikaz> prikaz = platnePrikazy.vratPrikaz(slova[0]); //pouzij
+        String[] parametry = Arrays.copyOfRange(slova, 1, slova.length); //   → ["klic", "zasuvka"]
         if (prikaz.isEmpty() || parametry.length > prikaz.get().getMaxParametru()) {
             return NEROZUMIM;
         }
